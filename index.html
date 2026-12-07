@@ -1,0 +1,659 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Owezy — money between friends</title>
+<style>
+:root{
+  --bg:#eef1f5; --surface:#ffffff; --ink:#152030; --mut:#7b8794; --line:#e6eaf0;
+  --brand:#0fb9a6; --brand-d:#0a9c8c; --pos:#12b76a; --neg:#f5476b; --neg-bg:#fff0f4; --pos-bg:#eafaf1;
+  --amber:#f59e0b; --amber-bg:#fff7ed; --amber-line:#fed7aa; --violet:#6b5ce7;
+  --shadow:0 6px 20px rgba(21,32,48,.08); --shadow-lg:0 12px 34px rgba(21,32,48,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;font-size:15px;line-height:1.4}
+#app{max-width:480px;margin:0 auto;min-height:100%;background:var(--bg);position:relative;padding-bottom:92px}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.pos{color:var(--pos)} .neg{color:var(--neg)} .amberc{color:var(--amber)}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select{font-family:inherit;font-size:15px}
+.top{background:linear-gradient(160deg,var(--brand) 0%,var(--brand-d) 100%);color:#fff;padding:20px 18px 26px;border-radius:0 0 22px 22px;position:relative;overflow:hidden}
+.top:after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.08)}
+.top .hi{font-size:13px;opacity:.85}
+.top .who{font-weight:700;font-size:16px}
+.logout{position:absolute;right:16px;top:18px;font-size:12px;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:20px;color:#fff}
+.sync{position:absolute;right:16px;top:48px;font-size:11px;opacity:.85}
+.balwrap{display:flex;gap:10px;margin-top:16px}
+.bal{flex:1;background:rgba(255,255,255,.14);border-radius:14px;padding:12px 14px}
+.bal .l{font-size:11px;opacity:.85;text-transform:uppercase;letter-spacing:.06em}
+.bal .v{font-size:20px;font-weight:800;margin-top:3px}
+.wrap{padding:16px}
+.sec-title{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:18px 4px 10px}
+.card{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+.rowbtn{display:flex;align-items:center;gap:12px;padding:13px 14px;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);margin-bottom:10px;width:100%;text-align:left}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0}
+.avatar.g{background:var(--violet)}
+.rowbtn .nm{font-weight:600}
+.rowbtn .sm{font-size:12.5px;color:var(--mut)}
+.rowbtn .right{margin-left:auto;text-align:right}
+.rowbtn .amt{font-weight:800;font-size:15px}
+.rowbtn .tag{font-size:11px;color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:40px 20px;font-size:14px}
+.empty .big{font-size:40px;margin-bottom:10px}
+.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:var(--surface);border-top:1px solid var(--line);display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(21,32,48,.06)}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut);font-size:11px;font-weight:600;padding:4px}
+.nav button.on{color:var(--brand)}
+.nav .ic{font-size:21px;line-height:1}
+.fab{position:fixed;bottom:78px;right:calc(50% - 240px + 18px);width:56px;height:56px;border-radius:50%;background:var(--brand);color:#fff;box-shadow:var(--shadow-lg);display:flex;align-items:center;justify-content:center;font-size:28px;z-index:20}
+@media(max-width:480px){.fab{right:18px}}
+.scrim{position:fixed;inset:0;background:rgba(21,32,48,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .18s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:480px;background:var(--surface);border-radius:22px 22px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));transform:translateY(20px);transition:transform .2s;max-height:88vh;overflow:auto}
+.scrim.on .sheet{transform:translateY(0)}
+.sheet h3{font-size:18px;margin-bottom:14px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px;font-weight:600}
+.field input,.field select{width:100%;padding:12px 13px;background:#f4f6f9;border:1.5px solid var(--line);border-radius:12px;color:var(--ink)}
+.field input:focus,.field select:focus{outline:none;border-color:var(--brand);background:#fff}
+.seg{display:flex;gap:8px;margin-bottom:12px}
+.seg button{flex:1;padding:12px;border-radius:12px;border:1.5px solid var(--line);font-weight:700;background:#f4f6f9;color:var(--mut)}
+.seg button.give.on{background:var(--pos-bg);border-color:var(--pos);color:var(--pos)}
+.seg button.take.on{background:var(--neg-bg);border-color:var(--neg);color:var(--neg)}
+.btn{width:100%;padding:14px;background:var(--brand);color:#fff;border-radius:14px;font-weight:700;font-size:15px}
+.btn.ghost{background:#f4f6f9;color:var(--ink)}
+.btn.wa{background:#25d366}
+.btn.neg{background:var(--neg)}
+.btn.amberb{background:var(--amber)}
+.btn-row{display:flex;gap:10px;margin-top:6px}
+.btn-row .btn{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;background:#f4f6f9;border:1.5px solid var(--line);border-radius:20px;font-size:13px;font-weight:600;margin:0 6px 8px 0}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.err{color:var(--neg);font-size:13px;min-height:18px;margin:4px 0}
+.detail-hd{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.back{font-size:22px;padding:4px 8px 4px 0}
+.txn{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.txn:last-child{border-bottom:none}
+.txn .dot{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;flex-shrink:0}
+.txn .dot.g{background:var(--pos-bg);color:var(--pos)}
+.txn .dot.t{background:var(--neg-bg);color:var(--neg)}
+.txn .dt{font-size:12px;color:var(--mut)}
+.txn .body{flex:1;min-width:0;cursor:pointer}
+.wa-ic{font-size:17px;padding:6px;cursor:pointer;flex-shrink:0}
+.bars{display:flex;align-items:flex-end;gap:10px;height:120px;padding:6px 2px 0}
+.barcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end;height:100%}
+.barpair{display:flex;gap:3px;align-items:flex-end;height:100%;width:100%;justify-content:center}
+.bar{width:12px;border-radius:5px 5px 0 0;min-height:2px}
+.bar.g{background:var(--pos)} .bar.t{background:var(--neg)}
+.barlbl{font-size:10px;color:var(--mut)}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--mut);margin-top:8px;justify-content:center}
+.legend b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.analysis-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;text-align:center;padding:13px;color:var(--brand);font-weight:700;font-size:14px;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);margin-top:6px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:12px}
+.kpi .l{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.kpi .v{font-size:19px;font-weight:800;margin-top:3px}
+.attn{background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:16px;padding:14px;margin-bottom:12px}
+.attn .h{font-weight:700;color:#b45309;font-size:13px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.attn .arow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--amber-line)}
+.attn .arow:first-of-type{border-top:none}
+.rank{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.rank:last-child{border-bottom:none}
+.rank .n{width:22px;height:22px;border-radius:50%;background:#f4f6f9;color:var(--mut);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.login{padding:0}
+.login .hero{background:linear-gradient(160deg,var(--brand),var(--brand-d));color:#fff;padding:70px 24px 54px;border-radius:0 0 26px 26px;text-align:center}
+.login .hero .logo{font-size:44px}
+.login .hero h1{font-size:30px;margin:12px 0 4px;font-weight:800;letter-spacing:-.02em}
+.login .hero p{opacity:.9;font-size:14px}
+.login .body{padding:34px 22px;text-align:center}
+.gbtn{width:100%;max-width:320px;margin:0 auto;padding:13px;background:#fff;border:1.5px solid var(--line);border-radius:14px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--shadow)}
+.gbtn img{width:20px;height:20px}
+.note{font-size:12px;color:var(--mut);background:#f4f6f9;border-radius:10px;padding:10px 12px;margin:18px auto 0;max-width:320px;line-height:1.5}
+.center-load{display:flex;height:60vh;align-items:center;justify-content:center;color:var(--mut)}
+</style></head>
+<body><div id="app"><div class="center-load">Loading Owezy…</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+/* ====== Firebase ====== */
+var firebaseConfig = {
+  apiKey: "AIzaSyC-yBlAKCPm2V2mSFeIXaFcyMo-yxtq_6Q",
+  authDomain: "owezy-24c36.firebaseapp.com",
+  projectId: "owezy-24c36",
+  storageBucket: "owezy-24c36.firebasestorage.app",
+  messagingSenderId: "77342663176",
+  appId: "1:77342663176:web:57b36e39ad8b489879e7bd",
+  measurementId: "G-9L71E6XWGE"
+};
+firebase.initializeApp(firebaseConfig);
+var auth=firebase.auth();
+var fs=firebase.firestore();
+var uid=null;
+
+/* ====== state ====== */
+var S={user:null,friends:[],ledger:[],emis:[],groups:[],expenses:[]};
+var tab='friends', detailFriend=null, detailGroup=null, status='busy', booted=false;
+var friendsView='list', emiView='list', splitView='list', anaFriend='';
+
+function money(n){var s=n<0?'-':'';return s+'\u20B9'+Math.abs(Number(n||0)).toLocaleString('en-IN',{maximumFractionDigits:2});}
+function MONn(m){return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m];}
+function fmtDate(ts){var d=new Date(ts);return d.getDate()+' '+MONn(d.getMonth())+' '+d.getFullYear();}
+function normPhone(p){p=(p||'').replace(/\D/g,'');if(p.length===11&&p.charAt(0)==='0')p=p.slice(1);if(p.length===10)p='91'+p;return p;}
+function contactBtn(nameId,phoneId){if(!(navigator.contacts&&navigator.contacts.select))return null;var b=el('button','btn','\u{1F4D2} Pick from phone contacts');b.type='button';b.style.marginBottom='10px';
+  b.onclick=function(){navigator.contacts.select(['name','tel'],{multiple:false}).then(function(r){if(!r||!r.length)return;var c=r[0];if(c.name&&c.name[0])document.getElementById(nameId).value=c.name[0];if(c.tel&&c.tel[0])document.getElementById(phoneId).value=c.tel[0];}).catch(function(){});};return b;}
+function initials(n){return (n||'?').trim().slice(0,1).toUpperCase();}
+function uid4(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function wa(phone,text){window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(text),'_blank');}
+
+/* ====== firebase auth + data ====== */
+auth.onAuthStateChanged(function(user){
+  booted=true;
+  if(user){uid=user.uid;S.user={name:user.displayName||'You',email:user.email,photo:user.photoURL};loadState();}
+  else{uid=null;S.user=null;S.friends=[];S.ledger=[];S.emis=[];S.groups=[];S.expenses=[];render();}
+});
+function loadState(){
+  status='busy';render();
+  fs.collection('users').doc(uid).get().then(function(doc){
+    if(doc.exists){var d=doc.data();
+      S.friends=d.friends||[];S.ledger=d.ledger||[];S.emis=d.emis||[];S.groups=d.groups||[];S.expenses=d.expenses||[];}
+    else{S.friends=[];S.ledger=[];S.emis=[];S.groups=[];S.expenses=[];}
+    status='ok';render();
+  }).catch(function(e){status='ok';render();alert('Load error: '+e.message);});
+}
+function save(){
+  if(!uid)return;
+  status='busy';render();
+  fs.collection('users').doc(uid).set({
+    friends:S.friends,ledger:S.ledger,emis:S.emis,groups:S.groups,expenses:S.expenses,
+    name:S.user.name,email:S.user.email,updated:Date.now()
+  },{merge:true}).then(function(){status='ok';render();})
+   .catch(function(e){status='ok';render();alert('Save error: '+e.message);});
+}
+function signIn(){
+  var p=new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(p).catch(function(e){
+    if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/cancelled-popup-request'||e.code==='auth/operation-not-supported-in-this-environment')){auth.signInWithRedirect(p);}
+    else{alert('Sign-in failed: '+(e.message||e));}
+  });
+}
+function signOutNow(){auth.signOut();}
+
+/* ====== derived ====== */
+function friendNet(fid){return S.ledger.filter(function(l){return l.friendId===fid;}).reduce(function(a,l){return a+l.amt;},0);}
+function totals(){var owed=0,owe=0;S.friends.forEach(function(f){var n=friendNet(f.id);if(n>0)owed+=n;else if(n<0)owe+=-n;});return {owed:owed,owe:owe};}
+function friendById(id){return S.friends.find(function(f){return f.id===id;});}
+function friendTxns(fid){return S.ledger.filter(function(l){return l.friendId===fid;}).sort(function(a,b){return b.date-a.date;});}
+
+/* ====== dom helper ====== */
+function el(t,cls,html){var e=document.createElement(t);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+
+/* ====== render root ====== */
+function render(){
+  var app=document.getElementById('app');app.innerHTML='';
+  if(!booted){app.appendChild(el('div','center-load','Loading Owezy…'));return;}
+  if(!S.user){app.appendChild(renderLogin());return;}
+  if(detailFriend){app.appendChild(renderFriendDetail());app.appendChild(nav());return;}
+  if(detailGroup){app.appendChild(renderGroupDetail());app.appendChild(nav());return;}
+  app.appendChild(header());
+  var wrap=el('div','wrap');
+  var inAnalysis=false;
+  if(tab==='friends'){ if(friendsView==='analysis'){renderFriendsAnalysis(wrap);inAnalysis=true;} else renderFriends(wrap); }
+  else if(tab==='emi'){ if(emiView==='analysis'){renderEmiAnalysis(wrap);inAnalysis=true;} else renderEmi(wrap); }
+  else { if(splitView==='analysis'){renderSplitAnalysis(wrap);inAnalysis=true;} else renderSplit(wrap); }
+  app.appendChild(wrap);
+  if(!inAnalysis)app.appendChild(fab());
+  app.appendChild(nav());
+}
+function header(){
+  var t=totals();
+  var h=el('div','top');
+  h.innerHTML='<div class="hi">Owezy</div><div class="who">'+S.user.name+'</div>'+
+    '<button class="logout">Log out</button><div class="sync">'+(status==='busy'?'Syncing…':'Synced')+'</div>'+
+    '<div class="balwrap"><div class="bal"><div class="l">You are owed</div><div class="v num">'+money(t.owed)+'</div></div>'+
+    '<div class="bal"><div class="l">You owe</div><div class="v num">'+money(t.owe)+'</div></div></div>';
+  h.querySelector('.logout').onclick=function(){if(confirm('Log out?'))signOutNow();};
+  return h;
+}
+function nav(){
+  var n=el('div','nav');
+  [['friends','\u{1F465}','Friends'],['emi','\u{1F4C5}','EMI'],['split','\u{1F9FE}','Split']].forEach(function(x){
+    var b=el('button',tab===x[0]&&!detailFriend&&!detailGroup?'on':'');
+    b.innerHTML='<span class="ic">'+x[1]+'</span>'+x[2];
+    b.onclick=function(){tab=x[0];detailFriend=null;detailGroup=null;friendsView='list';emiView='list';splitView='list';render();};
+    n.appendChild(b);
+  });
+  return n;
+}
+function fab(){var f=el('button','fab','+');f.onclick=function(){if(tab==='friends')sheetAddLedger();else if(tab==='emi')sheetAddEmi();else sheetSplitMenu();};return f;}
+function analysisLink(label,go){var b=el('button','analysis-link','\u{1F4CA} '+label);b.onclick=go;return b;}
+
+/* ====== monthly chart helper ====== */
+function monthlyCard(filterFid){
+  var c=el('div','card'),now=new Date(),months=[];
+  for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({y:d.getFullYear(),m:d.getMonth(),gave:0,took:0});}
+  S.ledger.forEach(function(l){if(filterFid&&l.friendId!==filterFid)return;var d=new Date(l.date);months.forEach(function(mo){if(mo.y===d.getFullYear()&&mo.m===d.getMonth()){if(l.amt>0)mo.gave+=l.amt;else mo.took+=-l.amt;}});});
+  var max=Math.max(1,Math.max.apply(null,months.map(function(m){return Math.max(m.gave,m.took);})));
+  var bars='<div class="bars">';
+  months.forEach(function(mo){var gh=Math.round(mo.gave/max*100),th=Math.round(mo.took/max*100);
+    bars+='<div class="barcol"><div class="barpair"><div class="bar g" style="height:'+gh+'%"></div><div class="bar t" style="height:'+th+'%"></div></div><div class="barlbl">'+MONn(mo.m)+'</div></div>';});
+  bars+='</div><div class="legend"><span><b style="background:var(--pos)"></b>Gave</span><span><b style="background:var(--neg)"></b>Took</span></div>';
+  c.innerHTML=bars;return c;
+}
+
+/* ====== FRIENDS list ====== */
+function renderFriends(w){
+  w.appendChild(el('div','sec-title','Your people'));
+  if(!S.friends.length){w.appendChild(el('div','empty','<div class="big">\u{1F465}</div>No friends yet.<br>Tap + to add a friend and log money.'));}
+  else{
+    var sorted=S.friends.slice().sort(function(a,b){return Math.abs(friendNet(b.id))-Math.abs(friendNet(a.id));});
+    sorted.forEach(function(f){
+      var net=friendNet(f.id),cls=net>0?'pos':net<0?'neg':'',tag=net>0?'owes you':net<0?'you owe':'settled';
+      var b=el('button','rowbtn');
+      b.innerHTML='<div class="avatar">'+initials(f.name)+'</div><div><div class="nm">'+f.name+'</div><div class="sm">'+(f.phone||'')+'</div></div>'+
+        '<div class="right"><div class="amt num '+cls+'">'+money(Math.abs(net))+'</div><div class="tag">'+tag+'</div></div>';
+      b.onclick=function(){detailFriend=f.id;render();};
+      w.appendChild(b);
+    });
+  }
+  w.appendChild(analysisLink('Friends analysis',function(){friendsView='analysis';anaFriend='';render();}));
+}
+
+/* ====== FRIEND detail ====== */
+function buildQuickMsg(f){var net=friendNet(f.id);return 'Hi '+f.name+' \u{1F44B}, gentle reminder from Owezy: you owe me '+money(net)+'. Please pay whenever convenient. Thank you! \u{1F642}';}
+function buildStatementMsg(f){
+  var txns=friendTxns(f.id).slice().sort(function(a,b){return a.date-b.date;});
+  var lines=['*Owezy \u2014 Statement with '+f.name+'*',''];
+  txns.forEach(function(l,i){
+    var icon=l.amt>0?'\u{1F4E4}':'\u{1F4E5}';var kind=l.amt>0?'You gave':'You received';
+    lines.push(icon+' '+(i+1)+'. '+fmtDate(l.date)+(l.note?' \u2014 '+l.note:''));
+    lines.push('    '+kind+': '+money(Math.abs(l.amt)));
+  });
+  lines.push('');lines.push('\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014');
+  var net=friendNet(f.id);
+  lines.push(net>0?'*Total: you owe me '+money(net)+'*':net<0?'*Total: I owe you '+money(-net)+'*':'*All settled \u2713*');
+  lines.push('');lines.push('_Sent via Owezy_');
+  return lines.join('\n');
+}
+function buildTxnMsg(f,l){return 'Hi '+f.name+', regarding '+(l.note?('"'+l.note+'"'):'a transaction')+' on '+fmtDate(l.date)+' \u2014 '+(l.amt>0?'you owe me ':'I received ')+money(Math.abs(l.amt))+'. \u2013 via Owezy';}
+
+function renderFriendDetail(){
+  var f=friendById(detailFriend),box=el('div','wrap');
+  var hd=el('div','detail-hd');
+  hd.innerHTML='<button class="back">\u2039</button><div class="avatar">'+initials(f.name)+'</div><div style="flex:1;cursor:pointer" class="fedit"><div style="font-weight:700;font-size:17px">'+f.name+' \u270E</div><div class="sm" style="color:var(--mut);font-size:12.5px">'+(f.phone||'tap to add phone')+'</div></div>';
+  hd.querySelector('.back').onclick=function(){detailFriend=null;render();};
+  hd.querySelector('.fedit').onclick=function(){sheetEditFriend(f.id);};
+  box.appendChild(hd);
+  var net=friendNet(f.id),cls=net>0?'pos':net<0?'neg':'',tag=net>0?f.name+' owes you':net<0?'You owe '+f.name:'All settled';
+  var sum=el('div','card');sum.style.textAlign='center';
+  sum.innerHTML='<div class="tag" style="color:var(--mut);font-size:13px">'+tag+'</div><div class="num '+cls+'" style="font-size:30px;font-weight:800;margin-top:4px">'+money(Math.abs(net))+'</div>';box.appendChild(sum);
+
+  var actions=el('div','btn-row');var g=el('button','btn','+ Gave');var t=el('button','btn neg','\u2212 Took');
+  g.onclick=function(){sheetAddLedger(f.id,'give');};t.onclick=function(){sheetAddLedger(f.id,'take');};
+  actions.appendChild(g);actions.appendChild(t);box.appendChild(actions);
+
+  if(f.phone&&net>0){
+    var wr=el('div','btn-row');
+    var q=el('button','btn wa','Quick reminder');q.onclick=function(){wa(f.phone,buildQuickMsg(f));};
+    var st=el('button','btn amberb','Send statement');st.onclick=function(){wa(f.phone,buildStatementMsg(f));};
+    wr.appendChild(q);wr.appendChild(st);box.appendChild(wr);
+  }
+  if(net!==0){var su=el('button','btn ghost','Settle up (clear to \u20B90)');su.style.marginTop='10px';
+    su.onclick=function(){if(confirm('Mark '+f.name+' as fully settled?')){S.ledger.push({id:uid4(),friendId:f.id,amt:-net,note:'Settled up',date:Date.now()});save();}};box.appendChild(su);}
+
+  box.appendChild(el('div','sec-title','Transactions \u00b7 tap to edit'));
+  var list=el('div','card');
+  var txns=friendTxns(f.id);
+  if(!txns.length)list.innerHTML='<div class="empty" style="padding:20px">No transactions yet.</div>';
+  else txns.forEach(function(l){
+    var row=el('div','txn');
+    var body=el('div','body');
+    body.innerHTML='<div style="font-weight:600">'+(l.amt>0?'You gave':'You took')+(l.note?' \u00b7 '+l.note:'')+'</div><div class="dt">'+fmtDate(l.date)+'</div>';
+    body.onclick=function(){sheetEditTxn(f.id,l.id);};
+    var amt=el('div','num '+(l.amt>0?'pos':'neg'));amt.style.fontWeight='700';amt.textContent=money(Math.abs(l.amt));
+    row.appendChild(el('div','dot '+(l.amt>0?'g':'t'),l.amt>0?'+':'\u2212'));
+    row.appendChild(body);row.appendChild(amt);
+    if(f.phone){var w=el('button','wa-ic','\u{1F4AC}');w.onclick=function(ev){ev.stopPropagation();wa(f.phone,buildTxnMsg(f,l));};row.appendChild(w);}
+    list.appendChild(row);
+  });
+  box.appendChild(list);
+  var del=el('button','btn ghost','Remove friend & all transactions');del.style.marginTop='4px';
+  del.onclick=function(){if(confirm('Remove '+f.name+' completely?')){S.ledger=S.ledger.filter(function(l){return l.friendId!==f.id;});S.friends=S.friends.filter(function(x){return x.id!==f.id;});detailFriend=null;save();}};
+  box.appendChild(del);return box;
+}
+
+/* ====== FRIENDS analysis ====== */
+function renderFriendsAnalysis(w){
+  var hd=el('div','detail-hd');hd.innerHTML='<button class="back">\u2039</button><div style="font-weight:700;font-size:18px">Friends analysis</div>';
+  hd.querySelector('.back').onclick=function(){friendsView='list';render();};w.appendChild(hd);
+
+  var opts='<option value="">Everyone</option>';
+  S.friends.forEach(function(f){opts+='<option value="'+f.id+'"'+(anaFriend===f.id?' selected':'')+'>'+f.name+'</option>';});
+  var selWrap=el('div','field');selWrap.innerHTML='<label>View</label><select id="anaSel">'+opts+'</select>';
+  w.appendChild(selWrap);selWrap.querySelector('#anaSel').onchange=function(e){anaFriend=e.target.value;render();};
+
+  var scope=anaFriend?function(l){return l.friendId===anaFriend;}:function(){return true;};
+  var gave=0,took=0;S.ledger.filter(scope).forEach(function(l){if(l.amt>0)gave+=l.amt;else took+=-l.amt;});
+  var net=gave-took;
+  var k=el('div','kpis');
+  k.innerHTML='<div class="kpi"><div class="l">Total you gave</div><div class="v pos">'+money(gave)+'</div></div>'+
+    '<div class="kpi"><div class="l">Total you took</div><div class="v neg">'+money(took)+'</div></div>'+
+    '<div class="kpi"><div class="l">Net position</div><div class="v '+(net>0?'pos':net<0?'neg':'')+'">'+money(Math.abs(net))+'</div></div>'+
+    '<div class="kpi"><div class="l">'+(anaFriend?'Transactions':'People')+'</div><div class="v">'+(anaFriend?S.ledger.filter(scope).length:S.friends.length)+'</div></div>';
+  w.appendChild(k);
+
+  w.appendChild(el('div','sec-title','Last 6 months'));
+  w.appendChild(monthlyCard(anaFriend||null));
+
+  if(!anaFriend){
+    var owers=S.friends.map(function(f){return {f:f,net:friendNet(f.id)};}).filter(function(x){return x.net>0;}).sort(function(a,b){return b.net-a.net;}).slice(0,5);
+    var debts=S.friends.map(function(f){return {f:f,net:friendNet(f.id)};}).filter(function(x){return x.net<0;}).sort(function(a,b){return a.net-b.net;}).slice(0,5);
+    w.appendChild(el('div','sec-title','Top people who owe you'));
+    var c1=el('div','card');
+    if(!owers.length)c1.innerHTML='<div class="empty" style="padding:16px">Nobody owes you right now.</div>';
+    else owers.forEach(function(x,i){var r=el('div','rank');r.innerHTML='<div class="n">'+(i+1)+'</div><div class="avatar" style="width:32px;height:32px;font-size:13px">'+initials(x.f.name)+'</div><div style="flex:1;font-weight:600">'+x.f.name+'</div><div class="num pos" style="font-weight:700">'+money(x.net)+'</div>';c1.appendChild(r);});
+    w.appendChild(c1);
+    if(debts.length){w.appendChild(el('div','sec-title','You owe them'));var c2=el('div','card');
+      debts.forEach(function(x,i){var r=el('div','rank');r.innerHTML='<div class="n">'+(i+1)+'</div><div class="avatar" style="width:32px;height:32px;font-size:13px">'+initials(x.f.name)+'</div><div style="flex:1;font-weight:600">'+x.f.name+'</div><div class="num neg" style="font-weight:700">'+money(-x.net)+'</div>';c2.appendChild(r);});
+      w.appendChild(c2);}
+  }
+}
+
+/* ====== EMI ====== */
+function schedule(e){var now=new Date(),rows=[],cum=0;
+  for(var i=0;i<e.count;i++){var m0=(e.sm-1)+i,y=e.sy+Math.floor(m0/12),m=m0%12;var due=new Date(y,m,e.dueDay||1);
+    var paid=due<=now;if(e.over&&e.over.hasOwnProperty(i))paid=e.over[i];if(paid)cum+=e.monthly;
+    rows.push({i:i,label:(e.dueDay||1)+' '+MONn(m)+' '+y,due:due,paid:paid,cum:cum});}return rows;}
+function emiStats(e){var rows=schedule(e),total=e.monthly*e.count,paid=rows.filter(function(r){return r.paid;}).length*e.monthly;return {rows:rows,total:total,paid:paid,remaining:total-paid,done:total-paid<=0};}
+function emiAttention(){
+  var now=new Date(),cy=now.getFullYear(),cm=now.getMonth(),first=new Date(cy,cm,1),out=[];
+  S.emis.forEach(function(e){emiStats(e).rows.forEach(function(r){
+    if(r.paid)return;
+    if(r.due.getFullYear()<cy||(r.due.getFullYear()===cy&&r.due.getMonth()<=cm)){
+      out.push({e:e,r:r,overdue:r.due<first});
+    }
+  });});
+  return out.sort(function(a,b){return a.r.due-b.r.due;});
+}
+function buildEmiMsg(e,r){return 'Hi '+(e.person||'there')+', reminder: your EMI "'+e.name+'" of '+money(e.monthly)+' is due on '+r.label+'. Please pay on time. \u2013 via Owezy';}
+
+function renderEmi(w){
+  var totMo=0,totRem=0;S.emis.forEach(function(e){var st=emiStats(e);if(!st.done)totMo+=e.monthly;totRem+=st.remaining;});
+  var sum=el('div','card');sum.style.display='flex';
+  sum.innerHTML='<div style="flex:1"><div class="tag" style="color:var(--mut);font-size:12px">Monthly outflow</div><div class="num" style="font-size:20px;font-weight:800">'+money(totMo)+'</div></div><div style="flex:1"><div class="tag" style="color:var(--mut);font-size:12px">Total remaining</div><div class="num neg" style="font-size:20px;font-weight:800">'+money(totRem)+'</div></div>';w.appendChild(sum);
+
+  var att=emiAttention();
+  if(att.length){
+    var a=el('div','attn');
+    a.appendChild(el('div','h','\u26A0\uFE0F Needs attention \u2014 due now / overdue'));
+    att.forEach(function(x){
+      var row=el('div','arow');
+      var lbl=(x.overdue?'\u23F0 Overdue \u00b7 ':'\u{1F4C6} ')+x.r.label;
+      row.innerHTML='<div style="flex:1"><div style="font-weight:600">'+x.e.name+'</div><div class="dt" style="font-size:12px;color:'+(x.overdue?'var(--neg)':'var(--mut)')+'">'+lbl+'</div></div><div class="num neg" style="font-weight:700">'+money(x.e.monthly)+'</div>';
+      var mark=el('button','wa-ic','\u2713');mark.title='Mark paid';mark.onclick=function(){x.e.over=x.e.over||{};x.e.over[x.r.i]=true;save();};
+      row.appendChild(mark);
+      if(x.e.phone){var wbtn=el('button','wa-ic','\u{1F4AC}');wbtn.onclick=function(){wa(x.e.phone,buildEmiMsg(x.e,x.r));};row.appendChild(wbtn);}
+      a.appendChild(row);
+    });
+    w.appendChild(a);
+  }
+
+  w.appendChild(el('div','sec-title','Your EMIs'));
+  if(!S.emis.length){w.appendChild(el('div','empty','<div class="big">\u{1F4C5}</div>No EMIs yet.<br>Tap + to add one.'));}
+  else S.emis.forEach(function(e,ei){var st=emiStats(e),pct=st.total?Math.round(st.paid/st.total*100):0,paidC=st.rows.filter(function(r){return r.paid;}).length;var next=st.rows.find(function(r){return !r.paid;});
+    var c=el('div','card');
+    var waBtn=(e.phone&&next)?'<button class="wa-ic emiwa" style="font-size:16px">\u{1F4AC}</button>':'';
+    c.innerHTML='<div style="display:flex;align-items:center;gap:12px"><div class="avatar" style="background:var(--violet)">'+initials(e.name)+'</div><div style="flex:1"><div class="nm" style="font-weight:600">'+e.name+(st.done?' \u2713':'')+'</div><div class="sm" style="color:var(--mut);font-size:12.5px">'+paidC+'/'+e.count+' paid \u00b7 '+money(e.monthly)+'/mo'+(next?' \u00b7 next '+next.label:'')+'</div></div>'+waBtn+'<div class="right" style="text-align:right"><div class="num '+(st.done?'pos':'neg')+'" style="font-weight:800">'+money(st.remaining)+'</div><div class="tag">left</div></div></div><div style="height:6px;background:#eef1f5;border-radius:4px;margin-top:10px;overflow:hidden"><span style="display:block;height:100%;width:'+pct+'%;background:var(--brand)"></span></div>';
+    var wb=c.querySelector('.emiwa');if(wb)wb.onclick=function(ev){ev.stopPropagation();wa(e.phone,buildEmiMsg(e,next));};
+    c.style.cursor='pointer';c.onclick=function(){sheetEmiDetail(ei);};w.appendChild(c);});
+  w.appendChild(analysisLink('EMI analysis',function(){emiView='analysis';render();}));
+}
+function renderEmiAnalysis(w){
+  var hd=el('div','detail-hd');hd.innerHTML='<button class="back">\u2039</button><div style="font-weight:700;font-size:18px">EMI analysis</div>';
+  hd.querySelector('.back').onclick=function(){emiView='list';render();};w.appendChild(hd);
+  var total=0,paid=0,rem=0,mo=0,active=0,done=0;
+  S.emis.forEach(function(e){var st=emiStats(e);total+=st.total;paid+=st.paid;rem+=st.remaining;if(st.done)done++;else{active++;mo+=e.monthly;}});
+  var k=el('div','kpis');
+  k.innerHTML='<div class="kpi"><div class="l">Total borrowed</div><div class="v">'+money(total)+'</div></div>'+
+    '<div class="kpi"><div class="l">Paid so far</div><div class="v pos">'+money(paid)+'</div></div>'+
+    '<div class="kpi"><div class="l">Remaining</div><div class="v neg">'+money(rem)+'</div></div>'+
+    '<div class="kpi"><div class="l">Monthly outflow</div><div class="v">'+money(mo)+'</div></div>'+
+    '<div class="kpi"><div class="l">Active EMIs</div><div class="v">'+active+'</div></div>'+
+    '<div class="kpi"><div class="l">Completed</div><div class="v pos">'+done+'</div></div>';
+  w.appendChild(k);
+  if(S.emis.length){
+    w.appendChild(el('div','sec-title','Remaining by EMI'));
+    var c=el('div','card');var max=Math.max.apply(null,S.emis.map(function(e){return emiStats(e).remaining;}))||1;
+    S.emis.forEach(function(e){var st=emiStats(e);var pctBar=Math.round(st.remaining/max*100);
+      var r=el('div');r.style.marginBottom='10px';
+      r.innerHTML='<div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:600">'+e.name+'</span><span class="num '+(st.done?'pos':'neg')+'">'+money(st.remaining)+'</span></div><div style="height:8px;background:#eef1f5;border-radius:4px;margin-top:5px;overflow:hidden"><span style="display:block;height:100%;width:'+pctBar+'%;background:'+(st.done?'var(--pos)':'var(--neg)')+'"></span></div>';
+      c.appendChild(r);});
+    w.appendChild(c);
+  }
+}
+
+/* ====== SPLIT ====== */
+function renderSplit(w){
+  w.appendChild(el('div','sec-title','Groups'));
+  if(!S.groups.length)w.appendChild(el('div','empty','<div class="big">\u{1F9FE}</div>No groups yet.<br>Tap + to split a bill or make a group.'));
+  else S.groups.forEach(function(g){var exps=S.expenses.filter(function(x){return x.groupId===g.id;});var total=exps.reduce(function(a,x){return a+x.amount;},0);
+    var b=el('button','rowbtn');b.innerHTML='<div class="avatar g">'+initials(g.name)+'</div><div><div class="nm">'+g.name+'</div><div class="sm">'+g.memberIds.length+' people \u00b7 '+exps.length+' bills</div></div><div class="right"><div class="amt num">'+money(total)+'</div><div class="tag">total</div></div>';
+    b.onclick=function(){detailGroup=g.id;render();};w.appendChild(b);});
+  w.appendChild(el('div','sec-title','Quick actions'));
+  var qa=el('div','btn-row');var b1=el('button','btn','Split a bill');var b2=el('button','btn ghost','New group');
+  b1.onclick=function(){sheetSplitBill();};b2.onclick=function(){sheetNewGroup();};qa.appendChild(b1);qa.appendChild(b2);w.appendChild(qa);
+  w.appendChild(analysisLink('Split analysis',function(){splitView='analysis';render();}));
+}
+function renderSplitAnalysis(w){
+  var hd=el('div','detail-hd');hd.innerHTML='<button class="back">\u2039</button><div style="font-weight:700;font-size:18px">Split analysis</div>';
+  hd.querySelector('.back').onclick=function(){splitView='list';render();};w.appendChild(hd);
+  var totalSplit=S.expenses.reduce(function(a,x){return a+x.amount;},0);
+  var owedBy={};S.expenses.forEach(function(x){x.shares.forEach(function(s){owedBy[s.friendId]=(owedBy[s.friendId]||0)+s.amount;});});
+  var owedTotal=Object.keys(owedBy).reduce(function(a,k){return a+owedBy[k];},0);
+  var k=el('div','kpis');
+  k.innerHTML='<div class="kpi"><div class="l">Total split</div><div class="v">'+money(totalSplit)+'</div></div>'+
+    '<div class="kpi"><div class="l">Owed to you (splits)</div><div class="v pos">'+money(owedTotal)+'</div></div>'+
+    '<div class="kpi"><div class="l">Groups</div><div class="v">'+S.groups.length+'</div></div>'+
+    '<div class="kpi"><div class="l">Bills</div><div class="v">'+S.expenses.length+'</div></div>';
+  w.appendChild(k);
+  var ranks=Object.keys(owedBy).map(function(fid){return {f:friendById(fid),amt:owedBy[fid]};}).filter(function(x){return x.f;}).sort(function(a,b){return b.amt-a.amt;}).slice(0,6);
+  if(ranks.length){w.appendChild(el('div','sec-title','Who owes you most from splits'));var c=el('div','card');
+    ranks.forEach(function(x,i){var r=el('div','rank');r.innerHTML='<div class="n">'+(i+1)+'</div><div class="avatar" style="width:32px;height:32px;font-size:13px">'+initials(x.f.name)+'</div><div style="flex:1;font-weight:600">'+x.f.name+'</div><div class="num pos" style="font-weight:700">'+money(x.amt)+'</div>';c.appendChild(r);});
+    w.appendChild(c);}
+  else w.appendChild(el('div','empty','No split data yet.'));
+}
+function renderGroupDetail(){
+  var g=S.groups.find(function(x){return x.id===detailGroup;}),box=el('div','wrap');
+  var hd=el('div','detail-hd');hd.innerHTML='<button class="back">\u2039</button><div class="avatar g">'+initials(g.name)+'</div><div><div style="font-weight:700;font-size:17px">'+g.name+'</div><div class="sm" style="color:var(--mut);font-size:12.5px">'+g.memberIds.length+' members</div></div>';
+  hd.querySelector('.back').onclick=function(){detailGroup=null;render();};box.appendChild(hd);
+  var owedBy={};S.expenses.filter(function(x){return x.groupId===g.id;}).forEach(function(x){x.shares.forEach(function(s){owedBy[s.friendId]=(owedBy[s.friendId]||0)+s.amount;});});
+  box.appendChild(el('div','sec-title','Who owes you'));
+  var mc=el('div','card');
+  if(!Object.keys(owedBy).length)mc.innerHTML='<div class="empty" style="padding:20px">No bills yet in this group.</div>';
+  else g.memberIds.forEach(function(fid){if(!owedBy[fid])return;var f=friendById(fid);var amt=owedBy[fid];var row=el('div','txn');
+    row.innerHTML='<div class="avatar" style="width:36px;height:36px;font-size:14px">'+initials(f.name)+'</div><div style="flex:1"><div style="font-weight:600">'+f.name+'</div></div><div class="num pos" style="font-weight:700">'+money(amt)+'</div>';
+    if(f.phone){var w=el('button','wa-ic','\u{1F4AC}');w.onclick=function(){wa(f.phone,'Hi '+f.name+', your share for "'+g.name+'" is '+money(amt)+'. Thanks! \u2013 via Owezy');};row.appendChild(w);}mc.appendChild(row);});
+  box.appendChild(mc);
+  var add=el('button','btn','Add a bill to this group');add.onclick=function(){sheetGroupExpense(g.id);};box.appendChild(add);
+  box.appendChild(el('div','sec-title','Bills'));
+  var lc=el('div','card');var exps=S.expenses.filter(function(x){return x.groupId===g.id;}).sort(function(a,b){return b.date-a.date;});
+  if(!exps.length)lc.innerHTML='<div class="empty" style="padding:20px">No bills yet.</div>';
+  else exps.forEach(function(x){var row=el('div','txn');row.innerHTML='<div class="dot g">\u20B9</div><div class="body"><div style="font-weight:600">'+x.title+'</div><div class="dt">'+fmtDate(x.date)+' \u00b7 '+x.shares.length+' sharing</div></div><div class="num" style="font-weight:700">'+money(x.amount)+'</div>';lc.appendChild(row);});
+  box.appendChild(lc);
+  var del=el('button','btn ghost','Delete group');del.style.marginTop='4px';
+  del.onclick=function(){if(confirm('Delete '+g.name+'? Balances stay with your friends.')){S.groups=S.groups.filter(function(x){return x.id!==g.id;});save();detailGroup=null;}};box.appendChild(del);return box;
+}
+
+/* ====== SHEETS ====== */
+function openSheet(title,bodyBuilder){
+  var scrim=el('div','scrim'),sheet=el('div','sheet');sheet.appendChild(el('h3',null,title));
+  bodyBuilder(sheet,function close(){scrim.classList.remove('on');setTimeout(function(){scrim.remove();},200);});
+  scrim.appendChild(sheet);
+  scrim.onclick=function(e){if(e.target===scrim){scrim.classList.remove('on');setTimeout(function(){scrim.remove();},200);}};
+  document.body.appendChild(scrim);requestAnimationFrame(function(){scrim.classList.add('on');});
+}
+function field(label,inputHtml){var f=el('div','field');f.innerHTML='<label>'+label+'</label>'+inputHtml;return f;}
+function ensureFriend(name,phone){name=(name||'').trim();phone=normPhone(phone);if(!name)return null;
+  var f=phone?S.friends.find(function(x){return x.phone===phone;}):S.friends.find(function(x){return x.name.toLowerCase()===name.toLowerCase();});
+  if(!f){f={id:uid4(),name:name,phone:phone};S.friends.push(f);}return f;}
+function friendSelectHtml(id,selId){var opts='<option value="">— pick a friend —</option>';
+  S.friends.forEach(function(f){opts+='<option value="'+f.id+'"'+(f.id===selId?' selected':'')+'>'+f.name+(f.phone?' ('+f.phone+')':'')+'</option>';});
+  opts+='<option value="__new">+ Add new friend</option>';return '<select id="'+id+'">'+opts+'</select>';}
+
+function sheetAddLedger(preFid,preDir){
+  openSheet('Add money',function(s,close){
+    var dir=preDir||'give';
+    s.appendChild(field('Friend',friendSelectHtml('lf',preFid)));
+    var newWrap=el('div');newWrap.style.display='none';
+    var cb=contactBtn('lnm','lph');if(cb)newWrap.appendChild(cb);
+    newWrap.appendChild(field('New friend name','<input id="lnm" name="name" autocomplete="name" placeholder="e.g. Rahul"/>'));
+    newWrap.appendChild(field('Phone (WhatsApp)','<input id="lph" name="tel" autocomplete="tel" type="tel" placeholder="10-digit or 91..."/>'));
+    s.appendChild(newWrap);
+    var sel=s.querySelector('#lf');sel.onchange=function(){newWrap.style.display=sel.value==='__new'?'block':'none';};
+    if(!S.friends.length){sel.value='__new';newWrap.style.display='block';}
+    var seg=el('div','seg');seg.innerHTML='<button class="give'+(dir==='give'?' on':'')+'">+ I gave</button><button class="take'+(dir==='take'?' on':'')+'">\u2212 I took</button>';
+    seg.children[0].onclick=function(){dir='give';seg.children[0].classList.add('on');seg.children[1].classList.remove('on');};
+    seg.children[1].onclick=function(){dir='take';seg.children[1].classList.add('on');seg.children[0].classList.remove('on');};
+    s.appendChild(seg);
+    s.appendChild(field('Amount','<input id="lamt" type="number" inputmode="decimal" placeholder="0"/>'));
+    s.appendChild(field('Note (optional)','<input id="lnote" placeholder="e.g. lunch, cash"/>'));
+    var err=el('div','err');s.appendChild(err);var btn=el('button','btn','Save');
+    btn.onclick=function(){var fid=sel.value,f;if(fid==='__new'||!fid){f=ensureFriend(document.getElementById('lnm').value,document.getElementById('lph').value);}else f=friendById(fid);
+      if(!f){err.textContent='Choose or add a friend.';return;}var amt=Number(document.getElementById('lamt').value);if(!amt){err.textContent='Enter an amount.';return;}
+      S.ledger.push({id:uid4(),friendId:f.id,amt:dir==='take'?-amt:amt,note:document.getElementById('lnote').value.trim(),date:Date.now()});save();close();};
+    s.appendChild(btn);
+  });
+}
+function sheetEditFriend(fid){
+  var f=friendById(fid);if(!f)return;
+  openSheet('Edit friend',function(s,close){
+    s.appendChild(field('Name','<input id="fnm" value="'+(f.name||'').replace(/"/g,'&quot;')+'"/>'));
+    s.appendChild(field('WhatsApp number','<input id="fph" type="tel" value="'+(f.phone||'')+'" placeholder="10-digit or 91..."/>'));
+    var err=el('div','err');s.appendChild(err);
+    var btn=el('button','btn','Save changes');
+    btn.onclick=function(){
+      var nm=document.getElementById('fnm').value.trim();var ph=normPhone(document.getElementById('fph').value);
+      if(!nm){err.textContent='Enter a name.';return;}
+      if(ph){var dup=S.friends.find(function(x){return x.id!==fid&&x.phone===ph;});if(dup){err.textContent='Another friend already uses this number.';return;}}
+      f.name=nm;f.phone=ph;save();close();
+    };
+    s.appendChild(btn);
+  });
+}
+function sheetEditTxn(fid,tid){
+  var l=S.ledger.find(function(x){return x.id===tid;});if(!l)return;
+  openSheet('Edit transaction',function(s,close){
+    var dir=l.amt>0?'give':'take';
+    var seg=el('div','seg');seg.innerHTML='<button class="give'+(dir==='give'?' on':'')+'">+ Gave</button><button class="take'+(dir==='take'?' on':'')+'">\u2212 Took</button>';
+    seg.children[0].onclick=function(){dir='give';seg.children[0].classList.add('on');seg.children[1].classList.remove('on');};
+    seg.children[1].onclick=function(){dir='take';seg.children[1].classList.add('on');seg.children[0].classList.remove('on');};
+    s.appendChild(seg);
+    s.appendChild(field('Amount','<input id="eamt" type="number" inputmode="decimal" value="'+Math.abs(l.amt)+'"/>'));
+    s.appendChild(field('Note','<input id="enote" value="'+(l.note||'').replace(/"/g,'&quot;')+'"/>'));
+    var err=el('div','err');s.appendChild(err);
+    var save1=el('button','btn','Save changes');
+    save1.onclick=function(){var amt=Number(document.getElementById('eamt').value);if(!amt){err.textContent='Enter an amount.';return;}
+      l.amt=dir==='take'?-amt:amt;l.note=document.getElementById('enote').value.trim();save();close();};
+    s.appendChild(save1);
+    var delb=el('button','btn neg','Delete this transaction');delb.style.marginTop='10px';
+    delb.onclick=function(){if(confirm('Delete this transaction?')){S.ledger=S.ledger.filter(function(x){return x.id!==tid;});save();close();}};
+    s.appendChild(delb);
+  });
+}
+function sheetAddEmi(){
+  openSheet('Add EMI',function(s,close){
+    s.appendChild(field('EMI name','<input id="en" placeholder="e.g. Bike loan"/>'));
+    s.appendChild(field('Monthly amount','<input id="em" type="number" inputmode="decimal" placeholder="0"/>'));
+    s.appendChild(field('Number of EMIs','<input id="ec" type="number" placeholder="e.g. 12"/>'));
+    var mo='';for(var i=0;i<12;i++)mo+='<option value="'+(i+1)+'">'+MONn(i)+'</option>';
+    s.appendChild(field('Start month','<select id="es">'+mo+'</select>'));
+    s.appendChild(field('Start year','<input id="ey" type="number" value="'+new Date().getFullYear()+'"/>'));
+    s.appendChild(field('Due day (1-28)','<input id="ed" type="number" value="5"/>'));
+    s.appendChild(field('Person name (optional, for reminders)','<input id="ep" placeholder="who owes this EMI"/>'));
+    s.appendChild(field('WhatsApp number (optional)','<input id="eph" type="tel" placeholder="10-digit or 91..."/>'));
+    var err=el('div','err');s.appendChild(err);var btn=el('button','btn','Save EMI');
+    btn.onclick=function(){var e={id:uid4(),name:document.getElementById('en').value.trim(),monthly:Number(document.getElementById('em').value),count:Number(document.getElementById('ec').value),sm:Number(document.getElementById('es').value),sy:Number(document.getElementById('ey').value),dueDay:Number(document.getElementById('ed').value)||5,person:document.getElementById('ep').value.trim(),phone:normPhone(document.getElementById('eph').value),over:{}};
+      if(!e.name||!e.monthly||!e.count){err.textContent='Fill name, monthly and count.';return;}S.emis.push(e);save();close();};
+    s.appendChild(btn);
+  });
+}
+function sheetEmiDetail(ei){
+  var e=S.emis[ei];
+  openSheet(e.name,function(s,close){
+    var st=emiStats(e);
+    s.appendChild(el('div',null,'<div style="text-align:center;margin-bottom:8px"><span class="num neg" style="font-size:26px;font-weight:800">'+money(st.remaining)+'</span> <span style="color:var(--mut)">left of '+money(st.total)+'</span></div>'));
+    var tbl='<div class="card" style="box-shadow:none;padding:0"><table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:var(--mut)"><th style="text-align:left;padding:6px">#</th><th style="text-align:left">Due</th><th>Status</th><th style="text-align:right;padding:6px">Cumulative</th></tr>';
+    st.rows.forEach(function(r){tbl+='<tr style="border-top:1px solid var(--line)"><td style="padding:8px 6px">'+(r.i+1)+'</td><td>'+r.label+'</td><td style="text-align:center"><span data-i="'+r.i+'" class="pill" style="cursor:pointer;padding:3px 9px;border-radius:20px;font-weight:700;font-size:11px;background:'+(r.paid?'var(--pos-bg)':'var(--neg-bg)')+';color:'+(r.paid?'var(--pos)':'var(--neg)')+'">'+(r.paid?'Paid':'Unpaid')+'</span></td><td style="text-align:right;padding:8px 6px" class="num">'+money(r.cum)+'</td></tr>';});
+    tbl+='</table></div>';var box=el('div',null,tbl);
+    box.querySelectorAll('.pill').forEach(function(p){p.onclick=function(){var i=Number(p.getAttribute('data-i'));e.over=e.over||{};var rows=schedule(e);e.over[i]=!rows[i].paid;save();close();sheetEmiDetail(ei);};});
+    s.appendChild(box);
+    s.appendChild(el('div','note','Status is set automatically by today\u2019s date. Tap a status to override.'));
+    var del=el('button','btn ghost','Delete EMI');del.style.marginTop='10px';del.onclick=function(){if(confirm('Delete '+e.name+'?')){S.emis.splice(ei,1);save();close();}};s.appendChild(del);
+  });
+}
+function sheetSplitMenu(){openSheet('Split',function(s,close){var b1=el('button','btn','Split a bill with friends');b1.onclick=function(){close();sheetSplitBill();};var b2=el('button','btn ghost','Create a group');b2.style.marginTop='10px';b2.onclick=function(){close();sheetNewGroup();};s.appendChild(b1);s.appendChild(b2);});}
+function sheetSplitBill(){
+  openSheet('Split a bill',function(s,close){
+    s.appendChild(field('What for?','<input id="st" placeholder="e.g. Dinner"/>'));
+    s.appendChild(field('Total amount you paid','<input id="sa" type="number" inputmode="decimal" placeholder="0"/>'));
+    s.appendChild(el('label',null,'<span style="font-size:12px;color:var(--mut);font-weight:600">Who shares it? (split equally, incl. you)</span>'));
+    var picker=el('div');picker.style.margin='8px 0';var chosen={};
+    S.friends.forEach(function(f){var c=el('button','chip','\u{1F464} '+f.name);c.onclick=function(){chosen[f.id]=!chosen[f.id];c.classList.toggle('on');};picker.appendChild(c);});
+    var addNew=el('button','chip','+ New friend');addNew.onclick=function(){close();sheetAddLedger();};picker.appendChild(addNew);s.appendChild(picker);
+    if(!S.friends.length)s.appendChild(el('div','note','Add a friend first (tap + New friend), then split.'));
+    var err=el('div','err');s.appendChild(err);var btn=el('button','btn','Split & save');
+    btn.onclick=function(){var title=document.getElementById('st').value.trim()||'Split';var amt=Number(document.getElementById('sa').value);var ids=Object.keys(chosen).filter(function(k){return chosen[k];});
+      if(!amt){err.textContent='Enter the total amount.';return;}if(!ids.length){err.textContent='Pick at least one friend.';return;}
+      var per=amt/(ids.length+1);var shares=ids.map(function(fid){return {friendId:fid,amount:Math.round(per*100)/100};});
+      S.expenses.push({id:uid4(),groupId:null,title:title,amount:amt,shares:shares,date:Date.now()});
+      shares.forEach(function(sh){S.ledger.push({id:uid4(),friendId:sh.friendId,amt:sh.amount,note:title+' (split)',date:Date.now()});});
+      save();close();tab='friends';alert('Split saved. Each friend now owes you '+money(per)+'. Open a friend to send a WhatsApp reminder.');};
+    s.appendChild(btn);
+  });
+}
+function sheetNewGroup(){
+  openSheet('New group',function(s,close){
+    s.appendChild(field('Group name','<input id="gn" placeholder="e.g. Goa trip"/>'));
+    s.appendChild(el('label',null,'<span style="font-size:12px;color:var(--mut);font-weight:600">Add members</span>'));
+    var picker=el('div');picker.style.margin='8px 0';var chosen={};
+    S.friends.forEach(function(f){var c=el('button','chip','\u{1F464} '+f.name);c.onclick=function(){chosen[f.id]=!chosen[f.id];c.classList.toggle('on');};picker.appendChild(c);});s.appendChild(picker);
+    if(!S.friends.length)s.appendChild(el('div','note','Add friends in the Friends tab first, then group them here.'));
+    var err=el('div','err');s.appendChild(err);var btn=el('button','btn','Create group');
+    btn.onclick=function(){var name=document.getElementById('gn').value.trim();var ids=Object.keys(chosen).filter(function(k){return chosen[k];});
+      if(!name){err.textContent='Name the group.';return;}if(!ids.length){err.textContent='Add at least one member.';return;}
+      S.groups.push({id:uid4(),name:name,memberIds:ids});save();close();tab='split';};
+    s.appendChild(btn);
+  });
+}
+function sheetGroupExpense(gid){
+  var g=S.groups.find(function(x){return x.id===gid;});
+  openSheet('Add bill to '+g.name,function(s,close){
+    s.appendChild(field('What for?','<input id="gt" placeholder="e.g. Hotel"/>'));
+    s.appendChild(field('Amount you paid','<input id="ga" type="number" inputmode="decimal" placeholder="0"/>'));
+    s.appendChild(el('label',null,'<span style="font-size:12px;color:var(--mut);font-weight:600">Who shares this bill?</span>'));
+    var picker=el('div');picker.style.margin='8px 0';var chosen={};g.memberIds.forEach(function(fid){chosen[fid]=true;});
+    var chips=[];var allBtn=el('button','chip on','\u2713 Everyone');
+    g.memberIds.forEach(function(fid){var f=friendById(fid);var c=el('button','chip on','\u{1F464} '+f.name);c.onclick=function(){chosen[fid]=!chosen[fid];c.classList.toggle('on');};chips.push(c);});
+    allBtn.onclick=function(){var any=!chips.every(function(c){return c.classList.contains('on');});chips.forEach(function(c,i){var fid=g.memberIds[i];chosen[fid]=any;c.classList.toggle('on',any);});allBtn.classList.toggle('on',any);};
+    picker.appendChild(allBtn);chips.forEach(function(c){picker.appendChild(c);});s.appendChild(picker);
+    var err=el('div','err');s.appendChild(err);var btn=el('button','btn','Save bill');
+    btn.onclick=function(){var title=document.getElementById('gt').value.trim()||'Bill';var amt=Number(document.getElementById('ga').value);var ids=g.memberIds.filter(function(fid){return chosen[fid];});
+      if(!amt){err.textContent='Enter the amount.';return;}if(!ids.length){err.textContent='Pick who shares it.';return;}
+      var per=amt/(ids.length+1);var shares=ids.map(function(fid){return {friendId:fid,amount:Math.round(per*100)/100};});
+      S.expenses.push({id:uid4(),groupId:gid,title:title,amount:amt,shares:shares,date:Date.now()});
+      shares.forEach(function(sh){S.ledger.push({id:uid4(),friendId:sh.friendId,amt:sh.amount,note:g.name+': '+title,date:Date.now()});});save();close();};
+    s.appendChild(btn);
+  });
+}
+
+/* ====== LOGIN ====== */
+function renderLogin(){
+  var box=el('div','login');
+  box.innerHTML='<div class="hero"><div class="logo">\u{1F4B8}</div><h1>Owezy</h1><p>Track money between friends</p></div>'+
+    '<div class="body"><button class="gbtn"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt=""/>Continue with Google</button>'+
+    '<div class="note">Sign in once — Owezy remembers you on this device. Your friends, EMIs and splits are private to your account and synced across your phones.</div></div>';
+  box.querySelector('.gbtn').onclick=signIn;
+  return box;
+}
+
+render();
+</script></body></html>
