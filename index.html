@@ -118,7 +118,7 @@ input,select{font-family:inherit;font-size:15px}
 /* ====== Firebase ====== */
 var firebaseConfig = {
   apiKey: "AIzaSyC-yBlAKCPm2V2mSFeIXaFcyMo-yxtq_6Q",
-  authDomain: (/\.(netlify\.app|pages\.dev)$/.test(location.hostname)?location.hostname:"owezy-24c36.firebaseapp.com"),
+  authDomain: "owezy-24c36.firebaseapp.com",
   projectId: "owezy-24c36",
   storageBucket: "owezy-24c36.firebasestorage.app",
   messagingSenderId: "77342663176",
@@ -148,7 +148,7 @@ function wa(phone,text){window.open('https://wa.me/'+phone+'?text='+encodeURICom
 /* ====== firebase auth + data ====== */
 auth.onAuthStateChanged(function(user){
   booted=true;
-  if(user){uid=user.uid;S.user={name:user.displayName||'You',email:user.email,photo:user.photoURL};loadState();}
+  if(user){uid=user.uid;S.user={name:user.displayName||pendingName||(user.email||'You').split('@')[0],email:user.email,photo:user.photoURL};loadState();}
   else{uid=null;S.user=null;S.friends=[];S.ledger=[];S.emis=[];S.groups=[];S.expenses=[];render();}
 });
 function loadState(){
@@ -169,13 +169,16 @@ function save(){
   },{merge:true}).then(function(){status='ok';render();})
    .catch(function(e){status='ok';render();alert('Save error: '+e.message);});
 }
-function signIn(){
-  var p=new firebase.auth.GoogleAuthProvider();
-  auth.signInWithPopup(p).catch(function(e){
-    if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/cancelled-popup-request'||e.code==='auth/operation-not-supported-in-this-environment')){auth.signInWithRedirect(p);}
-    else{alert('Sign-in failed: '+(e.message||e));}
-  });
-}
+var pendingName='';
+function authMsg(e){var c=(e&&e.code)||'';
+  if(c==='auth/invalid-email')return 'Enter a valid email address.';
+  if(c==='auth/user-not-found'||c==='auth/wrong-password'||c==='auth/invalid-credential'||c==='auth/invalid-login-credentials')return 'Wrong email or password.';
+  if(c==='auth/email-already-in-use')return 'An account with this email already exists. Sign in instead.';
+  if(c==='auth/weak-password')return 'Password must be at least 6 characters.';
+  if(c==='auth/too-many-requests')return 'Too many attempts. Try again in a few minutes.';
+  if(c==='auth/operation-not-allowed')return 'Email sign-in is not enabled in Firebase yet.';
+  if(c==='auth/network-request-failed')return 'No internet connection.';
+  return (e&&e.message)||'Something went wrong.';}
 function signOutNow(){auth.signOut();}
 
 /* ====== derived ====== */
@@ -646,12 +649,34 @@ function sheetGroupExpense(gid){
 }
 
 /* ====== LOGIN ====== */
+var loginMode='in';
 function renderLogin(){
-  var box=el('div','login');
+  var box=el('div','login');var up=loginMode==='up';
   box.innerHTML='<div class="hero"><div class="logo">\u{1F4B8}</div><h1>Owezy</h1><p>Track money between friends</p></div>'+
-    '<div class="body"><button class="gbtn"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt=""/>Continue with Google</button>'+
-    '<div class="note">Sign in once — Owezy remembers you on this device. Your friends, EMIs and splits are private to your account and synced across your phones.</div></div>';
-  box.querySelector('.gbtn').onclick=signIn;
+    '<form class="body" style="text-align:left;max-width:360px;margin:0 auto">'+
+    (up?'<div class="field"><label>Your name</label><input id="aname" autocomplete="name" placeholder="e.g. Shibil"/></div>':'')+
+    '<div class="field"><label>Email</label><input id="amail" type="email" autocomplete="username" placeholder="you@example.com"/></div>'+
+    '<div class="field"><label>Password</label><input id="apass" type="password" autocomplete="'+(up?'new-password':'current-password')+'" placeholder="'+(up?'At least 6 characters':'Password')+'"/></div>'+
+    '<div class="err" id="aerr"></div>'+
+    '<button class="btn" type="submit">'+(up?'Create account':'Sign in')+'</button>'+
+    '<div style="text-align:center;margin-top:16px;font-size:14px"><a href="#" id="aswitch" style="color:var(--brand);font-weight:700">'+(up?'I already have an account':'Create a new account')+'</a></div>'+
+    (up?'':'<div style="text-align:center;margin-top:12px;font-size:13px"><a href="#" id="aforgot" style="color:var(--mut)">Forgot password?</a></div>')+
+    '<div class="note" style="margin-top:18px">Sign in once \u2014 Owezy remembers you on this device until you sign out. Use the same email and password on your phone and laptop to see the same data.</div></form>';
+  var err=box.querySelector('#aerr'),btn=box.querySelector('.btn');
+  box.querySelector('form').onsubmit=function(ev){ev.preventDefault();
+    var mail=box.querySelector('#amail').value.trim(),pass=box.querySelector('#apass').value;
+    if(!mail||!pass){err.textContent='Enter your email and password.';return;}
+    var pr;
+    if(up){var nm=box.querySelector('#aname').value.trim();if(!nm){err.textContent='Enter your name.';return;}
+      pendingName=nm;pr=auth.createUserWithEmailAndPassword(mail,pass).then(function(c){return c.user.updateProfile({displayName:nm});});}
+    else pr=auth.signInWithEmailAndPassword(mail,pass);
+    err.textContent='';btn.disabled=true;
+    pr.catch(function(e){btn.disabled=false;err.textContent=authMsg(e);});};
+  box.querySelector('#aswitch').onclick=function(ev){ev.preventDefault();loginMode=up?'in':'up';render();};
+  var fg=box.querySelector('#aforgot');
+  if(fg)fg.onclick=function(ev){ev.preventDefault();var mail=box.querySelector('#amail').value.trim();
+    if(!mail){err.textContent='Type your email above first.';return;}
+    auth.sendPasswordResetEmail(mail).then(function(){err.style.color='var(--pos)';err.textContent='Password reset link sent to '+mail+'.';}).catch(function(e){err.textContent=authMsg(e);});};
   return box;
 }
 
