@@ -104,7 +104,7 @@ input,select{font-family:inherit;font-size:15px}
 .login .hero h1{font-size:30px;margin:12px 0 4px;font-weight:800;letter-spacing:-.02em}
 .login .hero p{opacity:.9;font-size:14px}
 .login .body{padding:34px 22px;text-align:center}
-.gbtn{width:100%;max-width:320px;margin:0 auto;padding:13px;background:#fff;border:1.5px solid var(--line);border-radius:14px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--shadow)}
+.gbtn{width:100%;margin:0 auto;padding:13px;background:#fff;border:1.5px solid var(--line);border-radius:14px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--shadow)}
 .gbtn img{width:20px;height:20px}
 .note{font-size:12px;color:var(--mut);background:#f4f6f9;border-radius:10px;padding:10px 12px;margin:18px auto 0;max-width:320px;line-height:1.5}
 .center-load{display:flex;height:60vh;align-items:center;justify-content:center;color:var(--mut)}
@@ -142,7 +142,7 @@ input,select{font-family:inherit;font-size:15px}
 /* ====== Firebase ====== */
 var firebaseConfig = {
   apiKey: "AIzaSyC-yBlAKCPm2V2mSFeIXaFcyMo-yxtq_6Q",
-  authDomain: "owezy-24c36.firebaseapp.com",
+  authDomain: (/\.workers\.dev$/.test(location.hostname)?location.hostname:"owezy-24c36.firebaseapp.com"),
   projectId: "owezy-24c36",
   storageBucket: "owezy-24c36.firebasestorage.app",
   messagingSenderId: "77342663176",
@@ -203,6 +203,13 @@ function authMsg(e){var c=(e&&e.code)||'';
   if(c==='auth/operation-not-allowed')return 'Email sign-in is not enabled in Firebase yet.';
   if(c==='auth/network-request-failed')return 'No internet connection.';
   return (e&&e.message)||'Something went wrong.';}
+function googleSignIn(onErr){
+  var p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  auth.signInWithPopup(p).catch(function(e){var c=(e&&e.code)||'';
+    if(c==='auth/popup-blocked'||c==='auth/cancelled-popup-request'||c==='auth/operation-not-supported-in-this-environment'){auth.signInWithRedirect(p);}
+    else if(c!=='auth/popup-closed-by-user'){onErr(authMsg(e));}
+  });
+}
 function signOutNow(){auth.signOut();}
 
 /* ====== derived ====== */
@@ -679,6 +686,8 @@ function renderLogin(){
   var box=el('div','login');var up=loginMode==='up';
   box.innerHTML='<div class="hero"><div class="logo">\u{1F4B8}</div><h1>Owezy</h1><p>Track money between friends</p></div>'+
     '<form class="body" style="text-align:left;max-width:360px;margin:0 auto">'+
+    '<button class="gbtn" type="button" id="agoogle"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt=""/>Continue with Google</button>'+
+    '<div style="text-align:center;color:var(--mut);font-size:12px;margin:16px 0 12px">or use email and password</div>'+
     (up?'<div class="field"><label>Your name</label><input id="aname" autocomplete="name" placeholder="e.g. Shibil"/></div>':'')+
     '<div class="field"><label>Email</label><input id="amail" type="email" name="email" autocomplete="'+(up?'email':'username')+'" placeholder="you@example.com"/></div>'+
     '<div class="field"><label>Password</label><input id="apass" type="password" autocomplete="'+(up?'new-password':'current-password')+'" placeholder="'+(up?'At least 6 characters':'Password')+'"/></div>'+
@@ -697,6 +706,7 @@ function renderLogin(){
     else pr=auth.signInWithEmailAndPassword(mail,pass);
     err.textContent='';btn.disabled=true;
     pr.catch(function(e){btn.disabled=false;err.textContent=authMsg(e);});};
+  box.querySelector('#agoogle').onclick=function(){err.textContent='';googleSignIn(function(m){err.textContent=m;});};
   box.querySelector('#aswitch').onclick=function(ev){ev.preventDefault();loginMode=up?'in':'up';render();};
   var fg=box.querySelector('#aforgot');
   if(fg)fg.onclick=function(ev){ev.preventDefault();var mail=box.querySelector('#amail').value.trim();
