@@ -108,6 +108,30 @@ input,select{font-family:inherit;font-size:15px}
 .gbtn img{width:20px;height:20px}
 .note{font-size:12px;color:var(--mut);background:#f4f6f9;border-radius:10px;padding:10px 12px;margin:18px auto 0;max-width:320px;line-height:1.5}
 .center-load{display:flex;height:60vh;align-items:center;justify-content:center;color:var(--mut)}
+/* ====== desktop layout ====== */
+@media(min-width:900px){
+  body.authed #app{max-width:none;margin:0;padding:28px 40px 60px 280px}
+  body.authed .top,body.authed .wrap{max-width:860px;margin-left:auto;margin-right:auto}
+  body.authed .top{border-radius:22px;padding:26px 28px 30px}
+  body.authed .logout{right:24px;top:24px;font-size:13px}
+  body.authed .sync{right:26px;top:58px}
+  body.authed .bal .v{font-size:26px}
+  body.authed .wrap{padding:18px 0}
+  body.authed .kpis{grid-template-columns:repeat(4,1fr)}
+  .nav{top:0;bottom:0;left:0;right:auto;width:240px;max-width:none;margin:0;flex-direction:column;justify-content:flex-start;gap:6px;padding:26px 14px;border-top:none;border-right:1px solid var(--line);box-shadow:none}
+  .nav:before{content:"\1F4B8  Owezy";font-weight:800;font-size:22px;color:var(--brand-d);padding:2px 12px 22px;letter-spacing:-.02em}
+  .nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;padding:12px 14px;border-radius:12px}
+  .nav button:hover{background:#f4f6f9}
+  .nav button.on{background:#e6f8f5}
+  .fab{right:44px;bottom:40px;width:62px;height:62px}
+  .scrim{align-items:center}
+  .sheet{max-width:460px;border-radius:22px;padding-bottom:20px}
+  .rowbtn:hover,.analysis-link:hover{box-shadow:var(--shadow-lg)}
+  .btn:hover{filter:brightness(.96)}
+  .login{max-width:440px;margin:7vh auto 0;background:var(--surface);border-radius:26px;box-shadow:var(--shadow-lg);overflow:hidden}
+  .login .hero{border-radius:0;padding:48px 24px 40px}
+  .login .body{padding:30px 34px 34px}
+}
 </style></head>
 <body><div id="app"><div class="center-load">Loading Owezy…</div></div>
 
@@ -193,6 +217,7 @@ function el(t,cls,html){var e=document.createElement(t);if(cls)e.className=cls;i
 /* ====== render root ====== */
 function render(){
   var app=document.getElementById('app');app.innerHTML='';
+  document.body.classList.toggle('authed',!!S.user);
   if(!booted){app.appendChild(el('div','center-load','Loading Owezy…'));return;}
   if(!S.user){app.appendChild(renderLogin());return;}
   if(detailFriend){app.appendChild(renderFriendDetail());app.appendChild(nav());return;}
