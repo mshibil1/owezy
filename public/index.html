@@ -680,7 +680,7 @@ function renderLogin(){
   box.innerHTML='<div class="hero"><div class="logo">\u{1F4B8}</div><h1>Owezy</h1><p>Track money between friends</p></div>'+
     '<form class="body" style="text-align:left;max-width:360px;margin:0 auto">'+
     (up?'<div class="field"><label>Your name</label><input id="aname" autocomplete="name" placeholder="e.g. Shibil"/></div>':'')+
-    '<div class="field"><label>Email</label><input id="amail" type="email" autocomplete="username" placeholder="you@example.com"/></div>'+
+    '<div class="field"><label>Email</label><input id="amail" type="email" name="email" autocomplete="'+(up?'email':'username')+'" placeholder="you@example.com"/></div>'+
     '<div class="field"><label>Password</label><input id="apass" type="password" autocomplete="'+(up?'new-password':'current-password')+'" placeholder="'+(up?'At least 6 characters':'Password')+'"/></div>'+
     '<div class="err" id="aerr"></div>'+
     '<button class="btn" type="submit">'+(up?'Create account':'Sign in')+'</button>'+
