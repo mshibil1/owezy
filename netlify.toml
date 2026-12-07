@@ -1,0 +1,6 @@
+# Serve Firebase's sign-in helper from this site's own domain so Google sign-in works on iPhone/Safari
+[[redirects]]
+  from = "/__/auth/*"
+  to = "https://owezy-24c36.firebaseapp.com/__/auth/:splat"
+  status = 200
+  force = true
