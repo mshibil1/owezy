@@ -540,8 +540,17 @@ function sheetStatementImage(f){
       s.appendChild(el('div','hint','Choose WhatsApp, then pick the chat. The image is attached for you.'));}
     var dl=el('button','btn'+(can?' ghost':''),'Download image');dl.style.marginTop='10px';
     dl.onclick=function(){var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();};s.appendChild(dl);
-    if(f.phone){var op=el('button','btn ghost','Open WhatsApp chat');op.style.marginTop='10px';op.onclick=function(){wa(f.phone,cap);};s.appendChild(op);
-      if(!can)s.appendChild(el('div','hint','On a computer: download the image, open the chat, then attach or drag the image in.'));}
+    var plink=net>0?payLink(net,'Owezy'):'';
+    if(f.phone){
+      var canCopy=false;try{canCopy=!!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);}catch(e){}
+      if(canCopy){var cp=el('button','btn'+(can?' ghost':' wa'),'Copy image + open '+f.name+'\u2019s chat');cp.style.marginTop='10px';
+        cp.onclick=function(){var go=function(){wa(f.phone,'');};
+          try{navigator.clipboard.write([new ClipboardItem({'image/png':dataUrlBlob(url)})]).then(go,go);}catch(e){go();}};
+        s.appendChild(cp);s.appendChild(el('div','hint','The chat opens with the image copied. Paste it (Ctrl+V, or long-press \u2192 Paste) and send.'));}
+      else if(!can)s.appendChild(el('div','hint','Download the image, open the chat, then attach it.'));
+      if(net>0){var pl=el('button','btn amberb','Send payment link');pl.style.marginTop='10px';
+        pl.onclick=function(){if(!plink){alert('Add your UPI ID in Settings first.');return;}wa(f.phone,cap);};s.appendChild(pl);}
+    }
   });
 }
 
