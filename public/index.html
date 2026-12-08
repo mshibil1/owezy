@@ -15,6 +15,14 @@
   --brand:#0fb9a6; --brand-d:#0a9c8c; --pos:#12b76a; --neg:#f5476b; --neg-bg:#fff0f4; --pos-bg:#eafaf1;
   --amber:#f59e0b; --amber-bg:#fff7ed; --amber-line:#fed7aa; --violet:#6b5ce7;
   --shadow:0 6px 20px rgba(21,32,48,.08); --shadow-lg:0 12px 34px rgba(21,32,48,.16);
+  --field:#f4f6f9; --violet-bg:var(--violet-bg); --brand-bg:var(--brand-bg); --amber-ink:#b45309;
+}
+html.dark{
+  --bg:#0e151e; --surface:#18222f; --ink:#e8edf3; --mut:#93a1b1; --line:#2a3646;
+  --pos-bg:#11352a; --neg-bg:#3b1b27; --amber-bg:#35290f; --amber-line:#6b4e16;
+  --shadow:0 6px 20px rgba(0,0,0,.35); --shadow-lg:0 12px 34px rgba(0,0,0,.5);
+  --field:#212d3c; --violet-bg:#2a2752; --brand-bg:#12342f; --amber-ink:#fbbf24; --violet:#9b8ff5;
+  color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -29,16 +37,15 @@ input,select{font-family:inherit;font-size:15px}
 .top .hi{font-size:13px;opacity:.85}
 .top .who{font-weight:700;font-size:16px}
 .logout{position:absolute;right:16px;top:18px;font-size:12px;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:20px;color:#fff}
-.helpb{right:94px;font-weight:700}
-.setb{right:130px}
-.field textarea{width:100%;padding:11px 13px;background:#f4f6f9;border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font-family:inherit;font-size:14px;line-height:1.4;resize:vertical;min-height:84px}
-.field textarea:focus{outline:none;border-color:var(--brand);background:#fff}
-.seg button.sv.on{background:#efedfd;border-color:var(--violet);color:var(--violet)}
+.themeb{right:96px}
+.field textarea{width:100%;padding:11px 13px;background:var(--field);border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font-family:inherit;font-size:14px;line-height:1.4;resize:vertical;min-height:84px}
+.field textarea:focus{outline:none;border-color:var(--brand);background:var(--surface)}
+.seg button.sv.on{background:var(--violet-bg);border-color:var(--violet);color:var(--violet)}
 .mon{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:6px;margin-bottom:12px}
 .mon button{width:44px;height:40px;font-size:22px;border-radius:10px;color:var(--brand-d)}
 .mon button:disabled{opacity:.25}
 .mon .lbl{font-weight:700;font-size:16px}
-.usebar{display:flex;height:12px;border-radius:8px;overflow:hidden;background:#e6eaf0;margin:4px 0 8px}
+.usebar{display:flex;height:12px;border-radius:8px;overflow:hidden;background:var(--line);margin:4px 0 8px}
 .usebar i{display:block;height:100%}
 .finrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .finrow:last-child{border-bottom:none}
@@ -84,20 +91,20 @@ input,select{font-family:inherit;font-size:15px}
 .sheet h3{font-size:18px;margin-bottom:14px}
 .field{margin-bottom:12px}
 .field label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px;font-weight:600}
-.field input,.field select{width:100%;padding:12px 13px;background:#f4f6f9;border:1.5px solid var(--line);border-radius:12px;color:var(--ink)}
-.field input:focus,.field select:focus{outline:none;border-color:var(--brand);background:#fff}
+.field input,.field select{width:100%;padding:12px 13px;background:var(--field);border:1.5px solid var(--line);border-radius:12px;color:var(--ink)}
+.field input:focus,.field select:focus{outline:none;border-color:var(--brand);background:var(--surface)}
 .seg{display:flex;gap:8px;margin-bottom:12px}
-.seg button{flex:1;padding:12px;border-radius:12px;border:1.5px solid var(--line);font-weight:700;background:#f4f6f9;color:var(--mut)}
+.seg button{flex:1;padding:12px;border-radius:12px;border:1.5px solid var(--line);font-weight:700;background:var(--field);color:var(--mut)}
 .seg button.give.on{background:var(--pos-bg);border-color:var(--pos);color:var(--pos)}
 .seg button.take.on{background:var(--neg-bg);border-color:var(--neg);color:var(--neg)}
 .btn{width:100%;padding:14px;background:var(--brand);color:#fff;border-radius:14px;font-weight:700;font-size:15px}
-.btn.ghost{background:#f4f6f9;color:var(--ink)}
+.btn.ghost{background:var(--field);color:var(--ink)}
 .btn.wa{background:#25d366}
 .btn.neg{background:var(--neg)}
 .btn.amberb{background:var(--amber)}
 .btn-row{display:flex;gap:10px;margin-top:6px}
 .btn-row .btn{flex:1}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;background:#f4f6f9;border:1.5px solid var(--line);border-radius:20px;font-size:13px;font-weight:600;margin:0 6px 8px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;background:var(--field);border:1.5px solid var(--line);border-radius:20px;font-size:13px;font-weight:600;margin:0 6px 8px 0}
 .chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
 .err{color:var(--neg);font-size:13px;min-height:18px;margin:4px 0}
 .detail-hd{display:flex;align-items:center;gap:12px;margin-bottom:6px}
@@ -124,21 +131,21 @@ input,select{font-family:inherit;font-size:15px}
 .kpi .l{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
 .kpi .v{font-size:19px;font-weight:800;margin-top:3px}
 .attn{background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:16px;padding:14px;margin-bottom:12px}
-.attn .h{font-weight:700;color:#b45309;font-size:13px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.attn .h{font-weight:700;color:var(--amber-ink);font-size:13px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
 .attn .arow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--amber-line)}
 .attn .arow:first-of-type{border-top:none}
 .rank{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
 .rank:last-child{border-bottom:none}
-.rank .n{width:22px;height:22px;border-radius:50%;background:#f4f6f9;color:var(--mut);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.rank .n{width:22px;height:22px;border-radius:50%;background:var(--field);color:var(--mut);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .login{padding:0}
 .login .hero{background:linear-gradient(160deg,var(--brand),var(--brand-d));color:#fff;padding:70px 24px 54px;border-radius:0 0 26px 26px;text-align:center}
 .login .hero .logo{font-size:44px}
 .login .hero h1{font-size:30px;margin:12px 0 4px;font-weight:800;letter-spacing:-.02em}
 .login .hero p{opacity:.9;font-size:14px}
 .login .body{padding:34px 22px;text-align:center}
-.gbtn{width:100%;margin:0 auto;padding:13px;background:#fff;border:1.5px solid var(--line);border-radius:14px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--shadow)}
+.gbtn{color:#152030;width:100%;margin:0 auto;padding:13px;background:#fff;border:1.5px solid var(--line);border-radius:14px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--shadow)}
 .gbtn img{width:20px;height:20px}
-.note{font-size:12px;color:var(--mut);background:#f4f6f9;border-radius:10px;padding:10px 12px;margin:18px auto 0;max-width:320px;line-height:1.5}
+.note{font-size:12px;color:var(--mut);background:var(--field);border-radius:10px;padding:10px 12px;margin:18px auto 0;max-width:320px;line-height:1.5}
 .center-load{display:flex;height:60vh;align-items:center;justify-content:center;color:var(--mut)}
 /* ====== desktop layout ====== */
 @media(min-width:900px){
@@ -146,8 +153,7 @@ input,select{font-family:inherit;font-size:15px}
   body.authed .top,body.authed .wrap{max-width:860px;margin-left:auto;margin-right:auto}
   body.authed .top{border-radius:22px;padding:26px 28px 30px}
   body.authed .logout{right:24px;top:24px;font-size:13px}
-  body.authed .helpb{right:106px}
-  body.authed .setb{right:146px}
+  body.authed .themeb{right:110px}
   body.authed .sync{right:26px;top:58px}
   body.authed .bal .v{font-size:26px}
   body.authed .wrap{padding:18px 0}
@@ -155,8 +161,8 @@ input,select{font-family:inherit;font-size:15px}
   .nav{top:0;bottom:0;left:0;right:auto;width:240px;max-width:none;margin:0;flex-direction:column;justify-content:flex-start;gap:6px;padding:26px 14px;border-top:none;border-right:1px solid var(--line);box-shadow:none}
   .nav:before{content:"\1F4B8  Owezy";font-weight:800;font-size:22px;color:var(--brand-d);padding:2px 12px 22px;letter-spacing:-.02em}
   .nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;padding:12px 14px;border-radius:12px}
-  .nav button:hover{background:#f4f6f9}
-  .nav button.on{background:#e6f8f5}
+  .nav button:hover{background:var(--field)}
+  .nav button.on{background:var(--brand-bg)}
   .fab{right:44px;bottom:40px;width:62px;height:62px}
   .scrim{align-items:center}
   .sheet{max-width:460px;border-radius:22px;padding-bottom:20px}
@@ -301,8 +307,7 @@ function googleSignIn(onErr){
     else if(c!=='auth/popup-closed-by-user'){onErr(authMsg(e));}
   });
 }
-function sheetSettings(){
-  openSheet('Settings',function(s,close){
+function settingsBody(s,close){{
     var st=S.settings||{},tp=st.tpl||{};
     s.appendChild(el('div','sec-title','Payment link'));s.lastChild.style.marginTop='0';
     var f1=field('Your UPI ID','<input id="supi" placeholder="e.g. yourname@okaxis" autocapitalize="off" autocomplete="off" spellcheck="false"/>');
@@ -327,12 +332,10 @@ function sheetSettings(){
       if(upi&&!/^[A-Za-z0-9._-]{2,}@[A-Za-z][A-Za-z0-9._-]+$/.test(upi)){err.textContent='That does not look like a UPI ID (example: yourname@okaxis).';return;}
       var same=function(v,d){v=v.replace(/\r/g,'').trim();return v&&v!==d?v:'';};
       S.settings={upi:upi,upiName:q('supn').value.trim(),tpl:{friend:same(q('stf').value,DEF_TPL.friend),emi:same(q('ste').value,DEF_TPL.emi),split:same(q('sts').value,DEF_TPL.split)}};
-      save();close();};
+      if(close){save();close();}else{moreMsg='Saved \u2713';save();}};
     s.appendChild(b);
-  });
-}
-function sheetHelp(){
-  openSheet('How to use Owezy',function(s,close){
+}}
+function helpBody(s,close){{
     var d=el('div','help');
     d.innerHTML=
     '<h4>Friends</h4><ul>'+
@@ -342,7 +345,7 @@ function sheetHelp(){
     '<li><b>Settle up</b> clears that friend to ₹0.</li></ul>'+
     '<h4>Reminders</h4><ul>'+
     '<li><b>Quick reminder</b> and <b>Send statement</b> open WhatsApp with the message ready. You just press send.</li>'+
-    '<li>Tap \u2699 at the top to add your UPI ID (so reminders carry a pay link) and to edit the message wording.</li></ul>'+
+    '<li>In the <b>Settings</b> tab, add your UPI ID (so reminders carry a pay link) and edit the message wording.</li></ul>'+
     '<h4>EMI</h4><ul>'+
     '<li>Tap <b>+</b> and enter the monthly amount, number of months, start month and due day. Owezy builds the schedule.</li>'+
     '<li>Tap an installment to mark it paid or unpaid. Due and overdue ones show under <b>Needs attention</b>.</li></ul>'+
@@ -356,11 +359,12 @@ function sheetHelp(){
     '<li>Only contacts saved in your Google account appear. On iPhone: Settings → Contacts → Accounts → Gmail → turn Contacts on.</li></ul>'+
     '<h4>Your account</h4><ul>'+
     '<li>Sign in with the same email or Google account on phone and laptop to see the same data. You stay signed in until you log out.</li>'+
+    '<li>Tap the \u{1F4A1} bulb at the top to switch between light and dark theme.</li>'+
     '<li>For an app icon: open the browser menu or Share button and choose <b>Add to Home Screen</b>.</li></ul>';
     s.appendChild(d);
-    var b=el('button','btn','Got it');b.style.marginTop='12px';b.onclick=close;s.appendChild(b);
-  });
-}
+    if(close){var b=el('button','btn','Got it');b.style.marginTop='12px';b.onclick=close;s.appendChild(b);}
+}}
+function sheetHelp(){openSheet('How to use Owezy',helpBody);}
 function signOutNow(){try{localStorage.removeItem(gcKey());}catch(e){}gContacts=null;auth.signOut();}
 
 /* ====== derived ====== */
@@ -385,7 +389,8 @@ function render(){
   var inAnalysis=false;
   if(tab==='friends'){ if(friendsView==='analysis'){renderFriendsAnalysis(wrap);inAnalysis=true;} else renderFriends(wrap); }
   else if(tab==='emi'){ if(emiView==='analysis'){renderEmiAnalysis(wrap);inAnalysis=true;} else renderEmi(wrap); }
-  else renderFinance(wrap);
+  else if(tab==='finance')renderFinance(wrap);
+  else{renderMore(wrap);inAnalysis=true;}
   app.appendChild(wrap);
   if(!inAnalysis)app.appendChild(fab());
   app.appendChild(nav());
@@ -394,17 +399,16 @@ function header(){
   var t=totals();
   var h=el('div','top');
   h.innerHTML='<div class="hi">Owezy</div><div class="who">'+S.user.name+'</div>'+
-    '<button class="logout setb" title="Settings">\u2699</button><button class="logout helpb" title="Help">?</button><button class="logout lo">Log out</button><div class="sync">'+(status==='busy'?'Syncing…':'Synced')+'</div>'+
+    '<button class="logout themeb" title="Dark / light theme">\u{1F4A1}</button><button class="logout lo">Log out</button><div class="sync">'+(status==='busy'?'Syncing…':'Synced')+'</div>'+
     '<div class="balwrap"><div class="bal"><div class="l">You are owed</div><div class="v num">'+money(t.owed)+'</div></div>'+
     '<div class="bal"><div class="l">You owe</div><div class="v num">'+money(t.owe)+'</div></div></div>';
-  h.querySelector('.helpb').onclick=sheetHelp;
-  h.querySelector('.setb').onclick=sheetSettings;
+  h.querySelector('.themeb').onclick=toggleTheme;
   h.querySelector('.lo').onclick=function(){if(confirm('Log out?'))signOutNow();};
   return h;
 }
 function nav(){
   var n=el('div','nav');
-  [['friends','\u{1F465}','Friends'],['emi','\u{1F4C5}','EMI'],['finance','\u{1F4B0}','Finance']].forEach(function(x){
+  [['friends','\u{1F465}','Friends'],['emi','\u{1F4C5}','EMI'],['finance','\u{1F4B0}','Finance'],['more','\u2699\uFE0F','Settings']].forEach(function(x){
     var b=el('button',tab===x[0]&&!detailFriend&&!detailGroup?'on':'');
     b.innerHTML='<span class="ic">'+x[1]+'</span>'+x[2];
     b.onclick=function(){tab=x[0];detailFriend=null;detailGroup=null;friendsView='list';emiView='list';splitView='list';render();};
@@ -854,10 +858,27 @@ function sheetGroupExpense(gid){
   });
 }
 
+/* ====== theme ====== */
+function applyTheme(){var d=false;try{d=localStorage.getItem('owezy_theme')==='dark';}catch(e){}document.documentElement.classList.toggle('dark',d);
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#0e151e':'#0fb9a6');}
+function toggleTheme(){var d=!document.documentElement.classList.contains('dark');try{localStorage.setItem('owezy_theme',d?'dark':'light');}catch(e){}applyTheme();}
+applyTheme();
+
+/* ====== SETTINGS tab ====== */
+var moreMsg='';
+function renderMore(w){
+  w.appendChild(el('div','sec-title','Payment link & WhatsApp messages'));
+  var c1=el('div','card');settingsBody(c1,null);
+  if(moreMsg){var ok=el('div',null,moreMsg);ok.style.cssText='color:var(--pos);font-weight:700;font-size:13px;text-align:center;margin-top:10px';c1.appendChild(ok);moreMsg='';}
+  w.appendChild(c1);
+  w.appendChild(el('div','sec-title','How to use Owezy'));
+  var c2=el('div','card');helpBody(c2,null);w.appendChild(c2);
+}
+
 /* ====== FINANCE ====== */
 var FIN_KINDS={'in':{label:'Income',icon:'\u{1F4B5}',bg:'var(--pos-bg)',col:'var(--pos)',cats:['Salary','Business','Other income']},
   'ex':{label:'Expenses',icon:'\u{1F9FE}',bg:'var(--neg-bg)',col:'var(--neg)',cats:['Rent','Food','Bills','Travel','Shopping','Health','EMI / Loan','Other']},
-  'sv':{label:'Savings & investments',icon:'\u{1F3E6}',bg:'#efedfd',col:'var(--violet)',cats:['Emergency fund','Savings','Investment']}};
+  'sv':{label:'Savings & investments',icon:'\u{1F3E6}',bg:'var(--violet-bg)',col:'var(--violet)',cats:['Emergency fund','Savings','Investment']}};
 var finYM=null;
 function ymNow(){var d=new Date();return d.getFullYear()*12+d.getMonth();}
 function ymLabel(ym){return MONn(ym%12)+' '+Math.floor(ym/12);}
