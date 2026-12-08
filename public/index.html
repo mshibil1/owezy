@@ -213,12 +213,12 @@ function gcPicker(nameId,phoneId){
     var list=gContacts||[],t=q.value.trim().toLowerCase(),td=t.replace(/\D/g,'');listEl.innerHTML='';
     var hits=list.filter(function(c){return !t||c.n.toLowerCase().indexOf(t)>=0||(td&&c.p.replace(/\D/g,'').indexOf(td)>=0);});
     if(!hits.length){listEl.innerHTML='<div style="padding:14px;color:var(--mut);font-size:13px;text-align:center">'+(list.length?'No match.':'No contacts with phone numbers found in this Google account.')+'</div>';return;}
-    hits.slice(0,60).forEach(function(c){
+    hits.slice(0,1000).forEach(function(c){
       var r=el('button',null,'<div style="font-weight:600">'+esc(c.n)+'</div><div style="font-size:12.5px;color:var(--mut)">'+esc(c.p)+'</div>');
       r.type='button';r.style.cssText='display:block;width:100%;text-align:left;padding:10px 13px;border-bottom:1px solid var(--line)';
       r.onclick=function(){document.getElementById(nameId).value=c.n;document.getElementById(phoneId).value=c.p;panel.style.display='none';btn.style.display='';};
       listEl.appendChild(r);});
-    if(hits.length>60)listEl.appendChild(el('div',null,'<div style="padding:10px;color:var(--mut);font-size:12px;text-align:center">Showing 60 of '+hits.length+' — type to narrow down</div>'));
+    if(hits.length>1000)listEl.appendChild(el('div',null,'<div style="padding:10px;color:var(--mut);font-size:12px;text-align:center">Showing 1000 of '+hits.length+' — type to narrow down</div>'));
   }
   function show(){msg.textContent='';btn.disabled=false;btn.style.display='none';panel.style.display='block';q.value='';draw();try{q.focus();}catch(e){}}
   function load(){msg.style.color='var(--mut)';msg.textContent='Opening Google…';btn.disabled=true;
