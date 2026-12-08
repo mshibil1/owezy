@@ -29,7 +29,11 @@ input,select{font-family:inherit;font-size:15px}
 .top .hi{font-size:13px;opacity:.85}
 .top .who{font-weight:700;font-size:16px}
 .logout{position:absolute;right:16px;top:18px;font-size:12px;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:20px;color:#fff}
-.helpb{right:98px}
+.helpb{right:94px;font-weight:700}
+.setb{right:130px}
+.field textarea{width:100%;padding:11px 13px;background:#f4f6f9;border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font-family:inherit;font-size:14px;line-height:1.4;resize:vertical;min-height:84px}
+.field textarea:focus{outline:none;border-color:var(--brand);background:#fff}
+.hint{font-size:11.5px;color:var(--mut);margin-top:4px;line-height:1.4}
 .help h4{font-size:13px;color:var(--brand-d);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 6px}
 .help ul{padding-left:18px}
 .help li{margin-bottom:7px;font-size:14px;line-height:1.45}
@@ -126,7 +130,8 @@ input,select{font-family:inherit;font-size:15px}
   body.authed .top,body.authed .wrap{max-width:860px;margin-left:auto;margin-right:auto}
   body.authed .top{border-radius:22px;padding:26px 28px 30px}
   body.authed .logout{right:24px;top:24px;font-size:13px}
-  body.authed .helpb{right:112px}
+  body.authed .helpb{right:106px}
+  body.authed .setb{right:146px}
   body.authed .sync{right:26px;top:58px}
   body.authed .bal .v{font-size:26px}
   body.authed .wrap{padding:18px 0}
@@ -169,7 +174,7 @@ var fs=firebase.firestore();
 var uid=null;
 
 /* ====== state ====== */
-var S={user:null,friends:[],ledger:[],emis:[],groups:[],expenses:[]};
+var S={user:null,friends:[],ledger:[],emis:[],groups:[],expenses:[],settings:{}};
 var tab='friends', detailFriend=null, detailGroup=null, status='busy', booted=false;
 var friendsView='list', emiView='list', splitView='list', anaFriend='';
 
@@ -243,14 +248,14 @@ function wa(phone,text){window.open('https://wa.me/'+phone+'?text='+encodeURICom
 auth.onAuthStateChanged(function(user){
   booted=true;
   if(user){uid=user.uid;S.user={name:user.displayName||pendingName||(user.email||'You').split('@')[0],email:user.email,photo:user.photoURL};loadState();}
-  else{uid=null;S.user=null;S.friends=[];S.ledger=[];S.emis=[];S.groups=[];S.expenses=[];render();}
+  else{uid=null;S.user=null;S.friends=[];S.ledger=[];S.emis=[];S.groups=[];S.expenses=[];S.settings={};render();}
 });
 function loadState(){
   status='busy';render();
   fs.collection('users').doc(uid).get().then(function(doc){
     if(doc.exists){var d=doc.data();
-      S.friends=d.friends||[];S.ledger=d.ledger||[];S.emis=d.emis||[];S.groups=d.groups||[];S.expenses=d.expenses||[];}
-    else{S.friends=[];S.ledger=[];S.emis=[];S.groups=[];S.expenses=[];}
+      S.friends=d.friends||[];S.ledger=d.ledger||[];S.emis=d.emis||[];S.groups=d.groups||[];S.expenses=d.expenses||[];S.settings=d.settings||{};}
+    else{S.friends=[];S.ledger=[];S.emis=[];S.groups=[];S.expenses=[];S.settings={};}
     status='ok';render();
   }).catch(function(e){status='ok';render();alert('Load error: '+e.message);});
 }
@@ -258,7 +263,7 @@ function save(){
   if(!uid)return;
   status='busy';render();
   fs.collection('users').doc(uid).set({
-    friends:S.friends,ledger:S.ledger,emis:S.emis,groups:S.groups,expenses:S.expenses,
+    friends:S.friends,ledger:S.ledger,emis:S.emis,groups:S.groups,expenses:S.expenses,settings:S.settings||{},
     name:S.user.name,email:S.user.email,updated:Date.now()
   },{merge:true}).then(function(){status='ok';render();})
    .catch(function(e){status='ok';render();alert('Save error: '+e.message);});
@@ -280,6 +285,36 @@ function googleSignIn(onErr){
     else if(c!=='auth/popup-closed-by-user'){onErr(authMsg(e));}
   });
 }
+function sheetSettings(){
+  openSheet('Settings',function(s,close){
+    var st=S.settings||{},tp=st.tpl||{};
+    s.appendChild(el('div','sec-title','Payment link'));s.lastChild.style.marginTop='0';
+    var f1=field('Your UPI ID','<input id="supi" placeholder="e.g. yourname@okaxis" autocapitalize="off" autocomplete="off" spellcheck="false"/>');
+    f1.appendChild(el('div','hint','Find it in Google Pay: tap your photo, it is shown under your name. When this is filled, reminders include a link your friend can tap to pay you.'));
+    s.appendChild(f1);
+    s.appendChild(field('Name shown to the payer','<input id="supn" placeholder="Your name"/>'));
+    s.appendChild(el('div','sec-title','WhatsApp messages'));
+    var f2=field('Friend reminder','<textarea id="stf"></textarea>');f2.appendChild(el('div','hint','You can use {name} {amount} {link}'));s.appendChild(f2);
+    var f3=field('EMI reminder','<textarea id="ste"></textarea>');f3.appendChild(el('div','hint','You can use {name} {emi} {amount} {due} {link}'));s.appendChild(f3);
+    var f4=field('Split reminder','<textarea id="sts"></textarea>');f4.appendChild(el('div','hint','You can use {name} {group} {amount} {link}'));s.appendChild(f4);
+    s.appendChild(el('div','hint','{link} is your payment link. A line containing {link} is left out automatically when no UPI ID is saved.'));
+    var q=function(id){return s.querySelector('#'+id);};
+    q('supi').value=st.upi||'';q('supn').value=st.upiName||(S.user&&S.user.name)||'';
+    q('stf').value=tp.friend||DEF_TPL.friend;q('ste').value=tp.emi||DEF_TPL.emi;q('sts').value=tp.split||DEF_TPL.split;
+    var rs=el('div',null,'<a href="#" style="font-size:13px;color:var(--mut)">Reset messages to default</a>');rs.style.margin='10px 0 4px';
+    rs.querySelector('a').onclick=function(ev){ev.preventDefault();q('stf').value=DEF_TPL.friend;q('ste').value=DEF_TPL.emi;q('sts').value=DEF_TPL.split;};
+    s.appendChild(rs);
+    var err=el('div','err');s.appendChild(err);
+    var b=el('button','btn','Save');
+    b.onclick=function(){
+      var upi=q('supi').value.trim();
+      if(upi&&!/^[A-Za-z0-9._-]{2,}@[A-Za-z][A-Za-z0-9._-]+$/.test(upi)){err.textContent='That does not look like a UPI ID (example: yourname@okaxis).';return;}
+      var same=function(v,d){v=v.replace(/\r/g,'').trim();return v&&v!==d?v:'';};
+      S.settings={upi:upi,upiName:q('supn').value.trim(),tpl:{friend:same(q('stf').value,DEF_TPL.friend),emi:same(q('ste').value,DEF_TPL.emi),split:same(q('sts').value,DEF_TPL.split)}};
+      save();close();};
+    s.appendChild(b);
+  });
+}
 function sheetHelp(){
   openSheet('How to use Owezy',function(s,close){
     var d=el('div','help');
@@ -290,7 +325,8 @@ function sheetHelp(){
     '<li>Tap a friend to see the full history. Tap any entry to edit or delete it.</li>'+
     '<li><b>Settle up</b> clears that friend to ₹0.</li></ul>'+
     '<h4>Reminders</h4><ul>'+
-    '<li><b>Quick reminder</b> and <b>Send statement</b> open WhatsApp with the message ready. You just press send.</li></ul>'+
+    '<li><b>Quick reminder</b> and <b>Send statement</b> open WhatsApp with the message ready. You just press send.</li>'+
+    '<li>Tap \u2699 at the top to add your UPI ID (so reminders carry a pay link) and to edit the message wording.</li></ul>'+
     '<h4>EMI</h4><ul>'+
     '<li>Tap <b>+</b> and enter the monthly amount, number of months, start month and due day. Owezy builds the schedule.</li>'+
     '<li>Tap an installment to mark it paid or unpaid. Due and overdue ones show under <b>Needs attention</b>.</li></ul>'+
@@ -339,10 +375,11 @@ function header(){
   var t=totals();
   var h=el('div','top');
   h.innerHTML='<div class="hi">Owezy</div><div class="who">'+S.user.name+'</div>'+
-    '<button class="logout helpb">? Help</button><button class="logout lo">Log out</button><div class="sync">'+(status==='busy'?'Syncing…':'Synced')+'</div>'+
+    '<button class="logout setb" title="Settings">\u2699</button><button class="logout helpb" title="Help">?</button><button class="logout lo">Log out</button><div class="sync">'+(status==='busy'?'Syncing…':'Synced')+'</div>'+
     '<div class="balwrap"><div class="bal"><div class="l">You are owed</div><div class="v num">'+money(t.owed)+'</div></div>'+
     '<div class="bal"><div class="l">You owe</div><div class="v num">'+money(t.owe)+'</div></div></div>';
   h.querySelector('.helpb').onclick=sheetHelp;
+  h.querySelector('.setb').onclick=sheetSettings;
   h.querySelector('.lo').onclick=function(){if(confirm('Log out?'))signOutNow();};
   return h;
 }
@@ -391,7 +428,26 @@ function renderFriends(w){
 }
 
 /* ====== FRIEND detail ====== */
-function buildQuickMsg(f){var net=friendNet(f.id);return 'Hi '+f.name+' \u{1F44B}, gentle reminder from Owezy: you owe me '+money(net)+'. Please pay whenever convenient. Thank you! \u{1F642}';}
+/* ====== message templates + pay link ====== */
+var DEF_TPL={
+  friend:'Hi {name} \u{1F44B}, gentle reminder from Owezy: you owe me {amount}. Please pay whenever convenient. Thank you! \u{1F642}\nPay here: {link}',
+  emi:'Hi {name}, reminder: your EMI "{emi}" of {amount} is due on {due}. Please pay on time. – via Owezy\nPay here: {link}',
+  split:'Hi {name}, your share for "{group}" is {amount}. Thanks! – via Owezy\nPay here: {link}'
+};
+function tpl(k){var t=S.settings&&S.settings.tpl&&S.settings.tpl[k];return t&&t.trim()?t:DEF_TPL[k];}
+function fillTpl(t,v){
+  var lines=String(t).split('\n');
+  if(!v.link)lines=lines.filter(function(l){return l.indexOf('{link}')<0;});
+  var out=lines.join('\n');
+  Object.keys(v).forEach(function(k){out=out.split('{'+k+'}').join(v[k]==null?'':String(v[k]));});
+  return out.trim();
+}
+function payLink(amount,note){
+  var st=S.settings||{};if(!st.upi)return '';
+  var am=Math.round(Math.abs(Number(amount)||0)*100)/100;
+  return location.origin+'/pay?pa='+encodeURIComponent(st.upi)+'&pn='+encodeURIComponent(st.upiName||(S.user&&S.user.name)||'')+(am>0?'&am='+am:'')+'&tn='+encodeURIComponent(note||'Owezy');
+}
+function buildQuickMsg(f){var net=friendNet(f.id);return fillTpl(tpl('friend'),{name:f.name,amount:money(net),link:payLink(net,'Owezy')});}
 function buildStatementMsg(f){
   var txns=friendTxns(f.id).slice().sort(function(a,b){return a.date-b.date;});
   var lines=['*Owezy \u2014 Statement with '+f.name+'*',''];
@@ -403,10 +459,11 @@ function buildStatementMsg(f){
   lines.push('');lines.push('\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014');
   var net=friendNet(f.id);
   lines.push(net>0?'*Total: you owe me '+money(net)+'*':net<0?'*Total: I owe you '+money(-net)+'*':'*All settled \u2713*');
+  if(net>0){var pl=payLink(net,'Owezy');if(pl){lines.push('');lines.push('Pay here: '+pl);}}
   lines.push('');lines.push('_Sent via Owezy_');
   return lines.join('\n');
 }
-function buildTxnMsg(f,l){return 'Hi '+f.name+', regarding '+(l.note?('"'+l.note+'"'):'a transaction')+' on '+fmtDate(l.date)+' \u2014 '+(l.amt>0?'you owe me ':'I received ')+money(Math.abs(l.amt))+'. \u2013 via Owezy';}
+function buildTxnMsg(f,l){return 'Hi '+f.name+', regarding '+(l.note?('"'+l.note+'"'):'a transaction')+' on '+fmtDate(l.date)+' \u2014 '+(l.amt>0?'you owe me ':'I received ')+money(Math.abs(l.amt))+'. \u2013 via Owezy'+((l.amt>0&&payLink(l.amt,l.note))?'\nPay here: '+payLink(l.amt,l.note):'');}
 
 function renderFriendDetail(){
   var f=friendById(detailFriend),box=el('div','wrap');
@@ -506,7 +563,7 @@ function emiAttention(){
   });});
   return out.sort(function(a,b){return a.r.due-b.r.due;});
 }
-function buildEmiMsg(e,r){return 'Hi '+(e.person||'there')+', reminder: your EMI "'+e.name+'" of '+money(e.monthly)+' is due on '+r.label+'. Please pay on time. \u2013 via Owezy';}
+function buildEmiMsg(e,r){return fillTpl(tpl('emi'),{name:e.person||'there',emi:e.name,amount:money(e.monthly),due:r.label,link:payLink(e.monthly,e.name)});}
 
 function renderEmi(w){
   var totMo=0,totRem=0;S.emis.forEach(function(e){var st=emiStats(e);if(!st.done)totMo+=e.monthly;totRem+=st.remaining;});
@@ -603,7 +660,7 @@ function renderGroupDetail(){
   if(!Object.keys(owedBy).length)mc.innerHTML='<div class="empty" style="padding:20px">No bills yet in this group.</div>';
   else g.memberIds.forEach(function(fid){if(!owedBy[fid])return;var f=friendById(fid);var amt=owedBy[fid];var row=el('div','txn');
     row.innerHTML='<div class="avatar" style="width:36px;height:36px;font-size:14px">'+initials(f.name)+'</div><div style="flex:1"><div style="font-weight:600">'+f.name+'</div></div><div class="num pos" style="font-weight:700">'+money(amt)+'</div>';
-    if(f.phone){var w=el('button','wa-ic','\u{1F4AC}');w.onclick=function(){wa(f.phone,'Hi '+f.name+', your share for "'+g.name+'" is '+money(amt)+'. Thanks! \u2013 via Owezy');};row.appendChild(w);}mc.appendChild(row);});
+    if(f.phone){var w=el('button','wa-ic','\u{1F4AC}');w.onclick=function(){wa(f.phone,fillTpl(tpl('split'),{name:f.name,group:g.name,amount:money(amt),link:payLink(amt,g.name)}));};row.appendChild(w);}mc.appendChild(row);});
   box.appendChild(mc);
   var add=el('button','btn','Add a bill to this group');add.onclick=function(){sheetGroupExpense(g.id);};box.appendChild(add);
   box.appendChild(el('div','sec-title','Bills'));

@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pay with UPI — Owezy</title>
+<link rel="icon" href="/icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#eef1f5;color:#152030;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;font-size:15px;line-height:1.45}
+.card{max-width:420px;margin:0 auto;min-height:100vh;background:#fff}
+.hero{background:linear-gradient(160deg,#0fb9a6,#0a9c8c);color:#fff;padding:40px 24px 34px;text-align:center;border-radius:0 0 26px 26px}
+.hero .l{font-size:14px;opacity:.9}
+.hero .amt{font-size:40px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px}
+.hero .to{font-size:16px;font-weight:600}
+.body{padding:24px 22px 30px}
+.upi{background:#f4f6f9;border:1.5px solid #e6eaf0;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.upi .k{font-size:11px;color:#7b8794;text-transform:uppercase;letter-spacing:.05em}
+.upi .v{font-weight:700;word-break:break-all}
+.upi button{margin-left:auto;border:none;background:#0fb9a6;color:#fff;font-weight:700;padding:8px 14px;border-radius:10px;font-size:13px;cursor:pointer;flex-shrink:0}
+a.btn{display:block;text-align:center;text-decoration:none;padding:14px;border-radius:14px;font-weight:700;margin-bottom:10px;background:#0fb9a6;color:#fff}
+a.btn.alt{background:#f4f6f9;color:#152030;border:1.5px solid #e6eaf0}
+.note{font-size:12.5px;color:#7b8794;margin-top:16px;line-height:1.5}
+.bad{padding:60px 24px;text-align:center;color:#7b8794}
+@media(min-width:600px){body{padding:6vh 0}.card{min-height:0;border-radius:26px;overflow:hidden;box-shadow:0 12px 34px rgba(21,32,48,.16)}.hero{border-radius:0}}
+</style></head><body><div class="card" id="c"></div>
+<script>
+(function(){
+  var p=new URLSearchParams(location.search),c=document.getElementById('c');
+  var pa=(p.get('pa')||'').trim(),pn=(p.get('pn')||'').trim().slice(0,60),tn=(p.get('tn')||'Owezy').trim().slice(0,60),am=Number(p.get('am'));
+  function el(t,cls,txt){var e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+  if(!/^[A-Za-z0-9._-]{2,}@[A-Za-z][A-Za-z0-9._-]+$/.test(pa)){c.appendChild(el('div','bad','This payment link is not valid.'));return;}
+  if(!(am>0&&am<10000000))am=0;
+  var q='pa='+encodeURIComponent(pa)+'&pn='+encodeURIComponent(pn||pa)+(am?'&am='+am.toFixed(2):'')+'&cu=INR&tn='+encodeURIComponent(tn);
+  var ua=navigator.userAgent||'',isA=/Android/i.test(ua),isI=/iPhone|iPad|iPod/i.test(ua);
+  var hero=el('div','hero');
+  hero.appendChild(el('div','l','Pay with UPI'));
+  if(am)hero.appendChild(el('div','amt','₹'+am.toLocaleString('en-IN',{maximumFractionDigits:2})));
+  hero.appendChild(el('div','to','to '+(pn||pa)));
+  c.appendChild(hero);
+  var body=el('div','body');
+  var u=el('div','upi'),ut=el('div');ut.appendChild(el('div','k','UPI ID'));ut.appendChild(el('div','v',pa));u.appendChild(ut);
+  var cp=el('button',null,'Copy');cp.onclick=function(){var done=function(){cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy';},1500);};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(pa).then(done,function(){});}
+    else{var t=document.createElement('textarea');t.value=pa;document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(e){}t.remove();}};
+  u.appendChild(cp);body.appendChild(u);
+  function btn(label,href,alt){var a=el('a','btn'+(alt?' alt':''),label);a.href=href;body.appendChild(a);}
+  function andr(pkg){return 'intent://pay?'+q+'#Intent;scheme=upi;package='+pkg+';end';}
+  if(isA){
+    btn('Pay with Google Pay',andr('com.google.android.apps.nbu.paisa.user'));
+    btn('PhonePe',andr('com.phonepe.app'),true);
+    btn('Paytm',andr('net.one97.paytm'),true);
+    btn('Other UPI app','upi://pay?'+q,true);
+  }else if(isI){
+    btn('Pay with Google Pay','tez://upi/pay?'+q);
+    btn('PhonePe','phonepe://pay?'+q,true);
+    btn('Paytm','paytmmp://pay?'+q,true);
+    btn('Other UPI app','upi://pay?'+q,true);
+  }else{
+    body.appendChild(el('div','note','Open this link on your phone to pay with a UPI app, or copy the UPI ID above and pay from any UPI app.'));
+  }
+  if(isA||isI)body.appendChild(el('div','note','If the app does not open or says the payment cannot be completed, copy the UPI ID above and pay it directly from your UPI app. Always check the name shown in your UPI app before paying.'));
+  c.appendChild(body);
+})();
+</script></body></html>
