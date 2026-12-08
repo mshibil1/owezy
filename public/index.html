@@ -146,6 +146,7 @@ input,select{font-family:inherit;font-size:15px}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 /* ====== Firebase ====== */
 var firebaseConfig = {
@@ -171,6 +172,62 @@ function money(n){var s=n<0?'-':'';return s+'\u20B9'+Math.abs(Number(n||0)).toLo
 function MONn(m){return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m];}
 function fmtDate(ts){var d=new Date(ts);return d.getDate()+' '+MONn(d.getMonth())+' '+d.getFullYear();}
 function normPhone(p){p=(p||'').replace(/\D/g,'');if(p.length===11&&p.charAt(0)==='0')p=p.slice(1);if(p.length===10)p='91'+p;return p;}
+/* ====== Google contacts picker ====== */
+var GCLIENT='77342663176-12vnfrofeeikki6630shjbmq2n5tgreu.apps.googleusercontent.com';
+var gContacts=null;
+function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function gcKey(){return 'owezy_gc_'+uid;}
+function gcCached(){if(gContacts)return gContacts;try{var r=localStorage.getItem(gcKey());if(r)gContacts=JSON.parse(r);}catch(e){}return gContacts;}
+function gcFetch(token,done,fail){var out=[];
+  function page(pt){
+    var u='https://people.googleapis.com/v1/people/me/connections?personFields=names,phoneNumbers&pageSize=1000&sortOrder=FIRST_NAME_ASCENDING'+(pt?'&pageToken='+encodeURIComponent(pt):'');
+    fetch(u,{headers:{Authorization:'Bearer '+token}})
+      .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j.error&&j.error.message)||'Could not read contacts.');return j;});})
+      .then(function(j){
+        (j.connections||[]).forEach(function(c){var n=c.names&&c.names[0]&&c.names[0].displayName;if(!n)return;
+          (c.phoneNumbers||[]).forEach(function(ph){var v=ph.canonicalForm||ph.value;if(v)out.push({n:n,p:v});});});
+        if(j.nextPageToken)page(j.nextPageToken);else done(out);})
+      .catch(function(e){fail(e.message||'Could not read contacts.');});
+  }
+  page('');
+}
+function gcRequest(done,fail){
+  if(!(window.google&&google.accounts&&google.accounts.oauth2)){fail('Google is still loading. Try again in a moment.');return;}
+  var tc=google.accounts.oauth2.initTokenClient({client_id:GCLIENT,scope:'https://www.googleapis.com/auth/contacts.readonly',
+    callback:function(r){
+      if(!r||!r.access_token){fail((r&&r.error_description)||'Google did not give access to contacts.');return;}
+      gcFetch(r.access_token,function(list){gContacts=list;try{localStorage.setItem(gcKey(),JSON.stringify(list));}catch(e){}done(list);},fail);},
+    error_callback:function(e){fail(e&&e.type==='popup_closed'?'':'Could not open Google. Allow pop-ups for this site and try again.');}});
+  tc.requestAccessToken();
+}
+function gcPicker(nameId,phoneId){
+  var box=el('div');box.style.marginBottom='10px';
+  var btn=el('button','btn ghost','<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" style="width:16px;height:16px;vertical-align:-3px;margin-right:8px"/>Choose from Google contacts');btn.type='button';
+  var msg=el('div','err');msg.style.minHeight='0';
+  var panel=el('div');panel.style.display='none';panel.style.marginTop='10px';
+  panel.innerHTML='<div class="field" style="margin-bottom:8px"><input class="gcq" placeholder="Search name or number"/></div>'+
+    '<div class="gclist" style="max-height:230px;overflow:auto;border:1.5px solid var(--line);border-radius:12px"></div>'+
+    '<div style="text-align:right;margin-top:6px"><a href="#" class="gcre" style="font-size:12px;color:var(--mut)">Refresh from Google</a></div>';
+  var q=panel.querySelector('.gcq'),listEl=panel.querySelector('.gclist');
+  function draw(){
+    var list=gContacts||[],t=q.value.trim().toLowerCase(),td=t.replace(/\D/g,'');listEl.innerHTML='';
+    var hits=list.filter(function(c){return !t||c.n.toLowerCase().indexOf(t)>=0||(td&&c.p.replace(/\D/g,'').indexOf(td)>=0);});
+    if(!hits.length){listEl.innerHTML='<div style="padding:14px;color:var(--mut);font-size:13px;text-align:center">'+(list.length?'No match.':'No contacts with phone numbers found in this Google account.')+'</div>';return;}
+    hits.slice(0,60).forEach(function(c){
+      var r=el('button',null,'<div style="font-weight:600">'+esc(c.n)+'</div><div style="font-size:12.5px;color:var(--mut)">'+esc(c.p)+'</div>');
+      r.type='button';r.style.cssText='display:block;width:100%;text-align:left;padding:10px 13px;border-bottom:1px solid var(--line)';
+      r.onclick=function(){document.getElementById(nameId).value=c.n;document.getElementById(phoneId).value=c.p;panel.style.display='none';btn.style.display='';};
+      listEl.appendChild(r);});
+    if(hits.length>60)listEl.appendChild(el('div',null,'<div style="padding:10px;color:var(--mut);font-size:12px;text-align:center">Showing 60 of '+hits.length+' — type to narrow down</div>'));
+  }
+  function show(){msg.textContent='';btn.disabled=false;btn.style.display='none';panel.style.display='block';q.value='';draw();try{q.focus();}catch(e){}}
+  function load(){msg.style.color='var(--mut)';msg.textContent='Opening Google…';btn.disabled=true;
+    gcRequest(show,function(m){btn.disabled=false;msg.style.color='var(--neg)';msg.textContent=m;});}
+  btn.onclick=function(){if(gcCached())show();else load();};
+  q.oninput=draw;
+  panel.querySelector('.gcre').onclick=function(ev){ev.preventDefault();panel.style.display='none';btn.style.display='';load();};
+  box.appendChild(btn);box.appendChild(msg);box.appendChild(panel);return box;
+}
 function contactBtn(nameId,phoneId){if(!(navigator.contacts&&navigator.contacts.select))return null;var b=el('button','btn','\u{1F4D2} Pick from phone contacts');b.type='button';b.style.marginBottom='10px';
   b.onclick=function(){navigator.contacts.select(['name','tel'],{multiple:false}).then(function(r){if(!r||!r.length)return;var c=r[0];if(c.name&&c.name[0])document.getElementById(nameId).value=c.name[0];if(c.tel&&c.tel[0])document.getElementById(phoneId).value=c.tel[0];}).catch(function(){});};return b;}
 function initials(n){return (n||'?').trim().slice(0,1).toUpperCase();}
@@ -218,7 +275,7 @@ function googleSignIn(onErr){
     else if(c!=='auth/popup-closed-by-user'){onErr(authMsg(e));}
   });
 }
-function signOutNow(){auth.signOut();}
+function signOutNow(){try{localStorage.removeItem(gcKey());}catch(e){}gContacts=null;auth.signOut();}
 
 /* ====== derived ====== */
 function friendNet(fid){return S.ledger.filter(function(l){return l.friendId===fid;}).reduce(function(a,l){return a+l.amt;},0);}
@@ -548,6 +605,7 @@ function sheetAddLedger(preFid,preDir){
     s.appendChild(field('Friend',friendSelectHtml('lf',preFid)));
     var newWrap=el('div');newWrap.style.display='none';
     var cb=contactBtn('lnm','lph');if(cb)newWrap.appendChild(cb);
+    newWrap.appendChild(gcPicker('lnm','lph'));
     newWrap.appendChild(field('New friend name','<input id="lnm" name="name" autocomplete="name" placeholder="e.g. Rahul"/>'));
     newWrap.appendChild(field('Phone (WhatsApp)','<input id="lph" name="tel" autocomplete="tel" type="tel" placeholder="10-digit or 91..."/>'));
     s.appendChild(newWrap);
