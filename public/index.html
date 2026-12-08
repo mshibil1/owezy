@@ -547,21 +547,18 @@ function sheetStatementImage(f){
     var pv=el('div');pv.style.cssText='max-height:46vh;overflow:auto;border:1.5px solid var(--line);border-radius:12px;margin-bottom:12px';
     var im=el('img');im.src=url;im.alt='Statement';im.style.cssText='display:block;width:100%';pv.appendChild(im);s.appendChild(pv);
     var can=false;try{can=!!(file&&navigator.canShare&&navigator.canShare({files:[file]}));}catch(e){}
-    if(can){var sh=el('button','btn wa','Share image (WhatsApp)');sh.onclick=function(){navigator.share({files:[file],text:cap}).catch(function(){});};s.appendChild(sh);
-      s.appendChild(el('div','hint','Choose WhatsApp, then pick the chat. The image is attached for you.'));}
-    var dl=el('button','btn'+(can?' ghost':''),'Download image');dl.style.marginTop='10px';
-    dl.onclick=function(){var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();};s.appendChild(dl);
+    var canCopy=false;try{canCopy=!!(f.phone&&window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);}catch(e){}
     var plink=net>0?payLink(net,'Owezy'):'';
-    if(f.phone){
-      var canCopy=false;try{canCopy=!!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);}catch(e){}
-      if(canCopy){var cp=el('button','btn'+(can?' ghost':' wa'),'Copy image + open '+f.name+'\u2019s chat');cp.style.marginTop='10px';
-        cp.onclick=function(){var go=function(){wa(f.phone,'');};
-          try{navigator.clipboard.write([new ClipboardItem({'image/png':dataUrlBlob(url)})]).then(go,go);}catch(e){go();}};
-        s.appendChild(cp);s.appendChild(el('div','hint','The chat opens with the image copied. Paste it (Ctrl+V, or long-press \u2192 Paste) and send.'));}
-      else if(!can)s.appendChild(el('div','hint','Download the image, open the chat, then attach it.'));
-      if(net>0){var pl=el('button','btn amberb','Send payment link');pl.style.marginTop='10px';
-        pl.onclick=function(){if(!plink){alert('Add your UPI ID in Settings first.');return;}wa(f.phone,cap);};s.appendChild(pl);}
-    }
+    var dlImg=function(){var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();};
+    var sh=el('button','btn wa','Share image');
+    sh.onclick=function(){
+      if(can){navigator.share({files:[file]}).catch(function(){});return;}
+      if(canCopy){var go=function(){wa(f.phone,'');};try{navigator.clipboard.write([new ClipboardItem({'image/png':dataUrlBlob(url)})]).then(go,function(){dlImg();go();});}catch(e){dlImg();go();}return;}
+      dlImg();if(f.phone)wa(f.phone,'');
+    };s.appendChild(sh);
+    s.appendChild(el('div','hint',can?'Choose WhatsApp, then pick the chat.':canCopy?'The chat opens with the image copied. Paste it (Ctrl+V) and send.':'The image downloads. Attach it in the chat.'));
+    if(net>0&&f.phone){var pl=el('button','btn amberb','Share payment link');pl.style.marginTop='10px';
+      pl.onclick=function(){if(!plink){alert('Add your UPI ID in Settings first.');return;}wa(f.phone,cap);};s.appendChild(pl);}
   });
 }
 
