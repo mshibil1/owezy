@@ -33,6 +33,22 @@ input,select{font-family:inherit;font-size:15px}
 .setb{right:130px}
 .field textarea{width:100%;padding:11px 13px;background:#f4f6f9;border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font-family:inherit;font-size:14px;line-height:1.4;resize:vertical;min-height:84px}
 .field textarea:focus{outline:none;border-color:var(--brand);background:#fff}
+.seg button.sv.on{background:#efedfd;border-color:var(--violet);color:var(--violet)}
+.mon{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:6px;margin-bottom:12px}
+.mon button{width:44px;height:40px;font-size:22px;border-radius:10px;color:var(--brand-d)}
+.mon button:disabled{opacity:.25}
+.mon .lbl{font-weight:700;font-size:16px}
+.usebar{display:flex;height:12px;border-radius:8px;overflow:hidden;background:#e6eaf0;margin:4px 0 8px}
+.usebar i{display:block;height:100%}
+.finrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.finrow:last-child{border-bottom:none}
+.finrow .dot{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.finrow .sub{font-size:12px;color:var(--mut)}
+.finhd{display:flex;justify-content:space-between;align-items:baseline;margin:18px 4px 10px}
+.finhd .t{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.finhd .s{font-weight:800;font-size:15px}
+.chk{display:flex;align-items:center;gap:10px;margin:2px 0 12px;font-size:14px;font-weight:600}
+.chk input{width:20px;height:20px;accent-color:var(--brand)}
 .hint{font-size:11.5px;color:var(--mut);margin-top:4px;line-height:1.4}
 .help h4{font-size:13px;color:var(--brand-d);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 6px}
 .help ul{padding-left:18px}
@@ -174,7 +190,7 @@ var fs=firebase.firestore();
 var uid=null;
 
 /* ====== state ====== */
-var S={user:null,friends:[],ledger:[],emis:[],groups:[],expenses:[],settings:{}};
+var S={user:null,friends:[],ledger:[],emis:[],groups:[],expenses:[],settings:{},fin:{items:[]}};
 var tab='friends', detailFriend=null, detailGroup=null, status='busy', booted=false;
 var friendsView='list', emiView='list', splitView='list', anaFriend='';
 
@@ -248,14 +264,14 @@ function wa(phone,text){window.open('https://wa.me/'+phone+'?text='+encodeURICom
 auth.onAuthStateChanged(function(user){
   booted=true;
   if(user){uid=user.uid;S.user={name:user.displayName||pendingName||(user.email||'You').split('@')[0],email:user.email,photo:user.photoURL};loadState();}
-  else{uid=null;S.user=null;S.friends=[];S.ledger=[];S.emis=[];S.groups=[];S.expenses=[];S.settings={};render();}
+  else{uid=null;S.user=null;S.friends=[];S.ledger=[];S.emis=[];S.groups=[];S.expenses=[];S.settings={};S.fin={items:[]};render();}
 });
 function loadState(){
   status='busy';render();
   fs.collection('users').doc(uid).get().then(function(doc){
     if(doc.exists){var d=doc.data();
-      S.friends=d.friends||[];S.ledger=d.ledger||[];S.emis=d.emis||[];S.groups=d.groups||[];S.expenses=d.expenses||[];S.settings=d.settings||{};}
-    else{S.friends=[];S.ledger=[];S.emis=[];S.groups=[];S.expenses=[];S.settings={};}
+      S.friends=d.friends||[];S.ledger=d.ledger||[];S.emis=d.emis||[];S.groups=d.groups||[];S.expenses=d.expenses||[];S.settings=d.settings||{};S.fin=d.fin&&d.fin.items?d.fin:{items:[]};}
+    else{S.friends=[];S.ledger=[];S.emis=[];S.groups=[];S.expenses=[];S.settings={};S.fin={items:[]};}
     status='ok';render();
   }).catch(function(e){status='ok';render();alert('Load error: '+e.message);});
 }
@@ -263,7 +279,7 @@ function save(){
   if(!uid)return;
   status='busy';render();
   fs.collection('users').doc(uid).set({
-    friends:S.friends,ledger:S.ledger,emis:S.emis,groups:S.groups,expenses:S.expenses,settings:S.settings||{},
+    friends:S.friends,ledger:S.ledger,emis:S.emis,groups:S.groups,expenses:S.expenses,settings:S.settings||{},fin:S.fin||{items:[]},
     name:S.user.name,email:S.user.email,updated:Date.now()
   },{merge:true}).then(function(){status='ok';render();})
    .catch(function(e){status='ok';render();alert('Save error: '+e.message);});
@@ -296,7 +312,7 @@ function sheetSettings(){
     s.appendChild(el('div','sec-title','WhatsApp messages'));
     var f2=field('Friend reminder','<textarea id="stf"></textarea>');f2.appendChild(el('div','hint','You can use {name} {amount} {link}'));s.appendChild(f2);
     var f3=field('EMI reminder','<textarea id="ste"></textarea>');f3.appendChild(el('div','hint','You can use {name} {emi} {amount} {due} {link}'));s.appendChild(f3);
-    var f4=field('Split reminder','<textarea id="sts"></textarea>');f4.appendChild(el('div','hint','You can use {name} {group} {amount} {link}'));s.appendChild(f4);
+    var f4=field('Split reminder','<textarea id="sts"></textarea>');f4.appendChild(el('div','hint','You can use {name} {group} {amount} {link}'));f4.style.display='none';s.appendChild(f4);
     s.appendChild(el('div','hint','{link} is your payment link. A line containing {link} is left out automatically when no UPI ID is saved.'));
     var q=function(id){return s.querySelector('#'+id);};
     q('supi').value=st.upi||'';q('supn').value=st.upiName||(S.user&&S.user.name)||'';
@@ -330,8 +346,11 @@ function sheetHelp(){
     '<h4>EMI</h4><ul>'+
     '<li>Tap <b>+</b> and enter the monthly amount, number of months, start month and due day. Owezy builds the schedule.</li>'+
     '<li>Tap an installment to mark it paid or unpaid. Due and overdue ones show under <b>Needs attention</b>.</li></ul>'+
-    '<h4>Split</h4><ul>'+
-    '<li>Split one bill equally among chosen friends, or create a group and add bills to it. Each share is added to that friend’s balance.</li></ul>'+
+    '<h4>Finance</h4><ul>'+
+    '<li>Track your own money month by month. Tap <b>+</b> and choose <b>Income</b> (salary), <b>Expense</b> (rent, food, bills) or <b>Saving</b> (emergency fund, savings, investment).</li>'+
+    '<li>Turn on <b>Repeats every month</b> for things like salary, rent or a monthly SIP, so you enter them only once.</li>'+
+    '<li><b>Left</b> shows income minus expenses and savings for that month. Use the arrows to see other months.</li>'+
+    '<li>Tap any entry to change or delete it.</li></ul>'+
     '<h4>Google contacts (first time only)</h4><ul>'+
     '<li>Pick your Google account, then tap <b>Advanced</b> → <b>Go to owezy</b> → <b>Allow</b>.</li>'+
     '<li>Only contacts saved in your Google account appear. On iPhone: Settings → Contacts → Accounts → Gmail → turn Contacts on.</li></ul>'+
@@ -366,7 +385,7 @@ function render(){
   var inAnalysis=false;
   if(tab==='friends'){ if(friendsView==='analysis'){renderFriendsAnalysis(wrap);inAnalysis=true;} else renderFriends(wrap); }
   else if(tab==='emi'){ if(emiView==='analysis'){renderEmiAnalysis(wrap);inAnalysis=true;} else renderEmi(wrap); }
-  else { if(splitView==='analysis'){renderSplitAnalysis(wrap);inAnalysis=true;} else renderSplit(wrap); }
+  else renderFinance(wrap);
   app.appendChild(wrap);
   if(!inAnalysis)app.appendChild(fab());
   app.appendChild(nav());
@@ -385,7 +404,7 @@ function header(){
 }
 function nav(){
   var n=el('div','nav');
-  [['friends','\u{1F465}','Friends'],['emi','\u{1F4C5}','EMI'],['split','\u{1F9FE}','Split']].forEach(function(x){
+  [['friends','\u{1F465}','Friends'],['emi','\u{1F4C5}','EMI'],['finance','\u{1F4B0}','Finance']].forEach(function(x){
     var b=el('button',tab===x[0]&&!detailFriend&&!detailGroup?'on':'');
     b.innerHTML='<span class="ic">'+x[1]+'</span>'+x[2];
     b.onclick=function(){tab=x[0];detailFriend=null;detailGroup=null;friendsView='list';emiView='list';splitView='list';render();};
@@ -393,7 +412,7 @@ function nav(){
   });
   return n;
 }
-function fab(){var f=el('button','fab','+');f.onclick=function(){if(tab==='friends')sheetAddLedger();else if(tab==='emi')sheetAddEmi();else sheetSplitMenu();};return f;}
+function fab(){var f=el('button','fab','+');f.onclick=function(){if(tab==='friends')sheetAddLedger();else if(tab==='emi')sheetAddEmi();else sheetFin(null);};return f;}
 function analysisLink(label,go){var b=el('button','analysis-link','\u{1F4CA} '+label);b.onclick=go;return b;}
 
 /* ====== monthly chart helper ====== */
@@ -832,6 +851,108 @@ function sheetGroupExpense(gid){
       S.expenses.push({id:uid4(),groupId:gid,title:title,amount:amt,shares:shares,date:Date.now()});
       shares.forEach(function(sh){S.ledger.push({id:uid4(),friendId:sh.friendId,amt:sh.amount,note:g.name+': '+title,date:Date.now()});});save();close();};
     s.appendChild(btn);
+  });
+}
+
+/* ====== FINANCE ====== */
+var FIN_KINDS={'in':{label:'Income',icon:'\u{1F4B5}',bg:'var(--pos-bg)',col:'var(--pos)',cats:['Salary','Business','Other income']},
+  'ex':{label:'Expenses',icon:'\u{1F9FE}',bg:'var(--neg-bg)',col:'var(--neg)',cats:['Rent','Food','Bills','Travel','Shopping','Health','EMI / Loan','Other']},
+  'sv':{label:'Savings & investments',icon:'\u{1F3E6}',bg:'#efedfd',col:'var(--violet)',cats:['Emergency fund','Savings','Investment']}};
+var finYM=null;
+function ymNow(){var d=new Date();return d.getFullYear()*12+d.getMonth();}
+function ymLabel(ym){return MONn(ym%12)+' '+Math.floor(ym/12);}
+function finAll(){if(!S.fin||!S.fin.items)S.fin={items:[]};return S.fin.items;}
+function finItems(ym){return finAll().filter(function(i){return i.rec?(i.start<=ym&&(i.end==null||i.end>=ym)):i.ym===ym;});}
+function finSum(ym,kind){return finItems(ym).filter(function(i){return i.kind===kind;}).reduce(function(a,i){return a+Number(i.amount||0);},0);}
+function finFundTotal(cat){var now=ymNow(),t=0;
+  finAll().forEach(function(i){if(i.kind!=='sv'||i.cat!==cat)return;
+    if(i.rec){var last=Math.min(i.end==null?now:i.end,now),n=last-i.start+1;if(n>0)t+=n*Number(i.amount||0);}
+    else if(i.ym<=now)t+=Number(i.amount||0);});
+  return t;}
+function renderFinance(w){
+  if(finYM==null)finYM=ymNow();
+  var ym=finYM,inc=finSum(ym,'in'),exp=finSum(ym,'ex'),sav=finSum(ym,'sv'),left=inc-exp-sav;
+  var mon=el('div','mon','<button class="pv">‹</button><div class="lbl">'+ymLabel(ym)+(ym===ymNow()?' · this month':'')+'</div><button class="nx">›</button>');
+  mon.querySelector('.pv').onclick=function(){finYM--;render();};
+  mon.querySelector('.nx').onclick=function(){finYM++;render();};
+  w.appendChild(mon);
+  var k=el('div','kpis');
+  k.innerHTML='<div class="kpi"><div class="l">Income</div><div class="v num pos">'+money(inc)+'</div></div>'+
+    '<div class="kpi"><div class="l">Expenses</div><div class="v num neg">'+money(exp)+'</div></div>'+
+    '<div class="kpi"><div class="l">Saved &amp; invested</div><div class="v num" style="color:var(--violet)">'+money(sav)+'</div></div>'+
+    '<div class="kpi"><div class="l">Left</div><div class="v num '+(left<0?'neg':'')+'">'+money(left)+'</div></div>';
+  w.appendChild(k);
+  if(inc>0){
+    var pe=Math.min(100,exp/inc*100),ps=Math.min(100-pe,sav/inc*100);
+    var c=el('div','card');
+    c.innerHTML='<div class="usebar"><i style="width:'+pe+'%;background:var(--neg)"></i><i style="width:'+ps+'%;background:var(--violet)"></i></div>'+
+      '<div style="font-size:12.5px;color:var(--mut)">'+(left>=0?('You spent '+Math.round(exp/inc*100)+'% and saved '+Math.round(sav/inc*100)+'% of this month’s income.'):('You are over this month’s income by '+money(-left)+'.'))+'</div>';
+    w.appendChild(c);
+  }
+  var any=false;
+  ['in','ex','sv'].forEach(function(kind){
+    var K=FIN_KINDS[kind],items=finItems(ym).filter(function(i){return i.kind===kind;}).sort(function(a,b){return Number(b.amount)-Number(a.amount);});
+    if(!items.length)return;any=true;
+    var total=items.reduce(function(a,i){return a+Number(i.amount||0);},0);
+    w.appendChild(el('div','finhd','<span class="t">'+K.label+'</span><span class="s num">'+money(total)+'</span>'));
+    var card=el('div','card');
+    items.forEach(function(i){
+      var r=el('div','finrow','<div class="dot" style="background:'+K.bg+'">'+K.icon+'</div><div style="flex:1;min-width:0"><div style="font-weight:600">'+esc(i.name||i.cat)+'</div><div class="sub">'+esc(i.cat)+(i.rec?' · every month':(i.date?' · '+fmtDate(i.date):''))+'</div></div><div class="num" style="font-weight:800;color:'+K.col+'">'+money(i.amount)+'</div>');
+      r.onclick=function(){sheetFin(i);};card.appendChild(r);});
+    w.appendChild(card);
+  });
+  if(!any)w.appendChild(el('div','empty','<div class="big">\u{1F4B0}</div>Nothing for '+ymLabel(ym)+' yet.<br>Tap + to add your salary, rent, other expenses and savings.'));
+  var ef=finFundTotal('Emergency fund'),sg=finFundTotal('Savings'),iv=finFundTotal('Investment');
+  if(ef||sg||iv){
+    w.appendChild(el('div','finhd','<span class="t">Built up so far</span><span class="s num">'+money(ef+sg+iv)+'</span>'));
+    var fk=el('div','kpis');fk.style.gridTemplateColumns='repeat(3,1fr)';
+    fk.innerHTML='<div class="kpi"><div class="l">Emergency fund</div><div class="v num">'+money(ef)+'</div></div><div class="kpi"><div class="l">Savings</div><div class="v num">'+money(sg)+'</div></div><div class="kpi"><div class="l">Invested</div><div class="v num">'+money(iv)+'</div></div>';
+    w.appendChild(fk);
+  }
+  var months=[],mx=1;for(var n=5;n>=0;n--){var m=ymNow()-n,a=finSum(m,'in'),b=finSum(m,'ex')+finSum(m,'sv');months.push({ym:m,a:a,b:b});mx=Math.max(mx,a,b);}
+  if(months.some(function(x){return x.a||x.b;})){
+    w.appendChild(el('div','finhd','<span class="t">Last 6 months</span><span></span>'));
+    var cc=el('div','card'),bars='<div class="bars">';
+    months.forEach(function(x){bars+='<div class="barcol"><div class="barpair"><div class="bar g" style="height:'+Math.round(x.a/mx*100)+'%"></div><div class="bar t" style="height:'+Math.round(x.b/mx*100)+'%"></div></div><div class="barlbl">'+MONn(x.ym%12)+'</div></div>';});
+    cc.innerHTML=bars+'</div><div class="legend"><span><b style="background:var(--pos)"></b>Income</span><span><b style="background:var(--neg)"></b>Spent + saved</span></div>';
+    w.appendChild(cc);
+  }
+}
+function sheetFin(item){
+  if(finYM==null)finYM=ymNow();
+  var ym=finYM,kind=item?item.kind:'ex';
+  openSheet(item?'Edit entry':'Add to '+ymLabel(ym),function(s,close){
+    var seg=el('div','seg','<button class="give" data-k="in">Income</button><button class="take" data-k="ex">Expense</button><button class="sv" data-k="sv">Saving</button>');
+    s.appendChild(seg);
+    var fc=field('Category','<select id="fcat"></select>');s.appendChild(fc);
+    s.appendChild(field('Name (optional)','<input id="fname" placeholder="e.g. Company salary, House rent"/>'));
+    s.appendChild(field('Amount','<input id="famt" type="number" inputmode="decimal" placeholder="0"/>'));
+    var ck=el('label','chk','<input type="checkbox" id="frec"/> Repeats every month');s.appendChild(ck);
+    var q=function(id){return s.querySelector('#'+id);};
+    function setKind(k,keepCat){kind=k;
+      Array.prototype.forEach.call(seg.children,function(b){b.classList.toggle('on',b.getAttribute('data-k')===k);});
+      q('fcat').innerHTML=FIN_KINDS[k].cats.map(function(c){return '<option>'+c+'</option>';}).join('');
+      if(keepCat)q('fcat').value=keepCat;
+      if(!item)q('frec').checked=(q('fcat').value==='Salary'||q('fcat').value==='Rent');}
+    Array.prototype.forEach.call(seg.children,function(b){b.onclick=function(){setKind(b.getAttribute('data-k'));};});
+    setKind(kind,item&&item.cat);
+    q('fcat').onchange=function(){if(!item)q('frec').checked=(q('fcat').value==='Salary'||q('fcat').value==='Rent');};
+    if(item){q('fname').value=item.name||'';q('famt').value=item.amount;q('frec').checked=!!item.rec;
+      if(item.rec&&item.start<ym)s.appendChild(el('div','hint','This repeats every month. Changes apply from '+ymLabel(ym)+' onward; earlier months stay as they were.'));}
+    var err=el('div','err');s.appendChild(err);
+    function stopRec(it){if(it.start>=ym){S.fin.items=finAll().filter(function(x){return x.id!==it.id;});}else it.end=ym-1;}
+    var b=el('button','btn','Save');
+    b.onclick=function(){
+      var amt=Number(q('famt').value);if(!(amt>0)){err.textContent='Enter an amount.';return;}
+      var now=new Date(),date=(ym===ymNow())?now.getTime():new Date(Math.floor(ym/12),ym%12,1).getTime();
+      var n={id:uid4(),kind:kind,cat:q('fcat').value,name:q('fname').value.trim(),amount:amt};
+      if(q('frec').checked){n.rec=true;n.start=ym;n.end=(item&&item.rec&&item.end!=null)?item.end:null;}else{n.ym=ym;n.date=(item&&!item.rec&&item.date)||date;}
+      finAll();
+      if(item){if(item.rec)stopRec(item);else S.fin.items=S.fin.items.filter(function(x){return x.id!==item.id;});}
+      S.fin.items.push(n);save();close();};
+    s.appendChild(b);
+    if(item){var d=el('button','btn ghost',item.rec?'Stop from '+ymLabel(ym)+' onward':'Delete');d.style.marginTop='10px';
+      d.onclick=function(){finAll();if(item.rec)stopRec(item);else S.fin.items=S.fin.items.filter(function(x){return x.id!==item.id;});save();close();};s.appendChild(d);}
   });
 }
 
