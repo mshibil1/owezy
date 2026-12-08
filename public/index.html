@@ -29,6 +29,10 @@ input,select{font-family:inherit;font-size:15px}
 .top .hi{font-size:13px;opacity:.85}
 .top .who{font-weight:700;font-size:16px}
 .logout{position:absolute;right:16px;top:18px;font-size:12px;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:20px;color:#fff}
+.helpb{right:98px}
+.help h4{font-size:13px;color:var(--brand-d);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 6px}
+.help ul{padding-left:18px}
+.help li{margin-bottom:7px;font-size:14px;line-height:1.45}
 .sync{position:absolute;right:16px;top:48px;font-size:11px;opacity:.85}
 .balwrap{display:flex;gap:10px;margin-top:16px}
 .bal{flex:1;background:rgba(255,255,255,.14);border-radius:14px;padding:12px 14px}
@@ -122,6 +126,7 @@ input,select{font-family:inherit;font-size:15px}
   body.authed .top,body.authed .wrap{max-width:860px;margin-left:auto;margin-right:auto}
   body.authed .top{border-radius:22px;padding:26px 28px 30px}
   body.authed .logout{right:24px;top:24px;font-size:13px}
+  body.authed .helpb{right:112px}
   body.authed .sync{right:26px;top:58px}
   body.authed .bal .v{font-size:26px}
   body.authed .wrap{padding:18px 0}
@@ -275,6 +280,32 @@ function googleSignIn(onErr){
     else if(c!=='auth/popup-closed-by-user'){onErr(authMsg(e));}
   });
 }
+function sheetHelp(){
+  openSheet('How to use Owezy',function(s,close){
+    var d=el('div','help');
+    d.innerHTML=
+    '<h4>Friends</h4><ul>'+
+    '<li>Tap <b>+</b> to log money. Choose <b>+ I gave</b> when you paid or lent, <b>− I took</b> when you received or borrowed.</li>'+
+    '<li>New friend: pick <b>+ Add new friend</b>, then type the name and WhatsApp number, or tap <b>Choose from Google contacts</b>.</li>'+
+    '<li>Tap a friend to see the full history. Tap any entry to edit or delete it.</li>'+
+    '<li><b>Settle up</b> clears that friend to ₹0.</li></ul>'+
+    '<h4>Reminders</h4><ul>'+
+    '<li><b>Quick reminder</b> and <b>Send statement</b> open WhatsApp with the message ready. You just press send.</li></ul>'+
+    '<h4>EMI</h4><ul>'+
+    '<li>Tap <b>+</b> and enter the monthly amount, number of months, start month and due day. Owezy builds the schedule.</li>'+
+    '<li>Tap an installment to mark it paid or unpaid. Due and overdue ones show under <b>Needs attention</b>.</li></ul>'+
+    '<h4>Split</h4><ul>'+
+    '<li>Split one bill equally among chosen friends, or create a group and add bills to it. Each share is added to that friend’s balance.</li></ul>'+
+    '<h4>Google contacts (first time only)</h4><ul>'+
+    '<li>Pick your Google account, then tap <b>Advanced</b> → <b>Go to owezy</b> → <b>Allow</b>.</li>'+
+    '<li>Only contacts saved in your Google account appear. On iPhone: Settings → Contacts → Accounts → Gmail → turn Contacts on.</li></ul>'+
+    '<h4>Your account</h4><ul>'+
+    '<li>Sign in with the same email or Google account on phone and laptop to see the same data. You stay signed in until you log out.</li>'+
+    '<li>For an app icon: open the browser menu or Share button and choose <b>Add to Home Screen</b>.</li></ul>';
+    s.appendChild(d);
+    var b=el('button','btn','Got it');b.style.marginTop='12px';b.onclick=close;s.appendChild(b);
+  });
+}
 function signOutNow(){try{localStorage.removeItem(gcKey());}catch(e){}gContacts=null;auth.signOut();}
 
 /* ====== derived ====== */
@@ -308,10 +339,11 @@ function header(){
   var t=totals();
   var h=el('div','top');
   h.innerHTML='<div class="hi">Owezy</div><div class="who">'+S.user.name+'</div>'+
-    '<button class="logout">Log out</button><div class="sync">'+(status==='busy'?'Syncing…':'Synced')+'</div>'+
+    '<button class="logout helpb">? Help</button><button class="logout lo">Log out</button><div class="sync">'+(status==='busy'?'Syncing…':'Synced')+'</div>'+
     '<div class="balwrap"><div class="bal"><div class="l">You are owed</div><div class="v num">'+money(t.owed)+'</div></div>'+
     '<div class="bal"><div class="l">You owe</div><div class="v num">'+money(t.owe)+'</div></div></div>';
-  h.querySelector('.logout').onclick=function(){if(confirm('Log out?'))signOutNow();};
+  h.querySelector('.helpb').onclick=sheetHelp;
+  h.querySelector('.lo').onclick=function(){if(confirm('Log out?'))signOutNow();};
   return h;
 }
 function nav(){
@@ -761,6 +793,7 @@ function renderLogin(){
     '<button class="btn" type="submit">'+(up?'Create account':'Sign in')+'</button>'+
     '<div style="text-align:center;margin-top:16px;font-size:14px"><a href="#" id="aswitch" style="color:var(--brand);font-weight:700">'+(up?'I already have an account':'Create a new account')+'</a></div>'+
     (up?'':'<div style="text-align:center;margin-top:12px;font-size:13px"><a href="#" id="aforgot" style="color:var(--mut)">Forgot password?</a></div>')+
+    '<div style="text-align:center;margin-top:14px;font-size:13px"><a href="#" id="ahelp" style="color:var(--mut)">How does Owezy work?</a></div>'+
     '<div class="note" style="margin-top:18px">Sign in once \u2014 Owezy remembers you on this device until you sign out. Use the same email and password on your phone and laptop to see the same data.</div></form>';
   var err=box.querySelector('#aerr'),btn=box.querySelector('.btn');
   box.querySelector('form').onsubmit=function(ev){ev.preventDefault();
@@ -773,6 +806,7 @@ function renderLogin(){
     err.textContent='';btn.disabled=true;
     pr.catch(function(e){btn.disabled=false;err.textContent=authMsg(e);});};
   box.querySelector('#agoogle').onclick=function(){err.textContent='';googleSignIn(function(m){err.textContent=m;});};
+  box.querySelector('#ahelp').onclick=function(ev){ev.preventDefault();sheetHelp();};
   box.querySelector('#aswitch').onclick=function(ev){ev.preventDefault();loginMode=up?'in':'up';render();};
   var fg=box.querySelector('#aforgot');
   if(fg)fg.onclick=function(ev){ev.preventDefault();var mail=box.querySelector('#amail').value.trim();
