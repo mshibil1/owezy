@@ -175,6 +175,7 @@ input,select{font-family:inherit;font-size:15px}
 </style></head>
 <body><div id="app"><div class="center-load">Loading Owezy…</div></div>
 
+<script src="qrcode.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -497,7 +498,7 @@ function clipText(x,t,w){t=String(t);if(x.measureText(t).width<=w)return t;while
 function statementCanvas(f){
   var txns=friendTxns(f.id).slice().sort(function(a,b){return a.date-b.date;});
   var net=friendNet(f.id),st=S.settings||{},showUpi=!!(st.upi&&net>0);
-  var W=720,pad=28,rowH=46,headH=118,thH=40,totH=66,footH=(showUpi?34:0)+44;
+  var W=720,pad=28,rowH=46,headH=118,thH=40,totH=66,hasQr=showUpi&&typeof qrcode==='function',footH=(showUpi?(hasQr?196:34):0)+44;
   var H=headH+thH+txns.length*rowH+totH+footH,sc=txns.length>150?1:2;
   var c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;var x=c.getContext('2d');x.scale(sc,sc);
   var F='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
@@ -523,7 +524,17 @@ function statementCanvas(f){
   x.fillStyle='#152030';x.font='700 16px '+F;x.fillText(clipText(x,net>0?'Total — '+f.name+' owes':net<0?'Total — owed to '+f.name:'All settled',W-2*pad-170),pad,y+40);
   x.textAlign='right';x.font='800 22px '+F;x.fillStyle=net>0?'#0a9c8c':net<0?'#f5476b':'#152030';x.fillText(money(Math.abs(net)),xAmt,y+42);x.textAlign='left';
   y+=totH;
-  if(showUpi){x.fillStyle='#152030';x.font='600 14px '+F;x.fillText(clipText(x,'Pay to UPI ID: '+st.upi,W-2*pad),pad,y+26);y+=34;}
+  if(showUpi&&hasQr){
+    var am=Math.round(net*100)/100,qr=null;
+    try{qr=qrcode(0,'M');qr.addData('upi://pay?pa='+encodeURIComponent(st.upi)+'&pn='+encodeURIComponent(st.upiName||(S.user&&S.user.name)||'')+'&am='+am+'&cu=INR&tn=Owezy');qr.make();}catch(e){qr=null;}
+    if(qr){var n=qr.getModuleCount(),qs=160,cs=qs/n,qx=pad,qy=y+20;x.fillStyle='#000000';
+      for(var r=0;r<n;r++)for(var q=0;q<n;q++)if(qr.isDark(r,q))x.fillRect(qx+q*cs,qy+r*cs,cs+.4,cs+.4);}
+    var tx=pad+(qr?184:0);
+    x.fillStyle='#152030';x.font='800 20px '+F;x.fillText('Scan to pay '+money(net),tx,y+70);
+    x.fillStyle='#7b8794';x.font='500 14px '+F;x.fillText('Google Pay, PhonePe, Paytm or any UPI app',tx,y+98);
+    x.fillStyle='#152030';x.font='600 14px '+F;x.fillText(clipText(x,'UPI ID: '+st.upi,W-pad-tx),tx,y+126);
+    y+=196;
+  }else if(showUpi){x.fillStyle='#152030';x.font='600 14px '+F;x.fillText(clipText(x,'Pay to UPI ID: '+st.upi,W-2*pad),pad,y+26);y+=34;}
   x.fillStyle='#7b8794';x.font='500 12px '+F;x.fillText('Sent via Owezy',pad,y+26);
   return c;
 }
