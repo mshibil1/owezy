@@ -1,33 +1,36 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#0fb9a6">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Owezy">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <title>Owezy — money between friends</title>
 <style>
 :root{
-  --bg:#eef1f5; --surface:#ffffff; --ink:#152030; --mut:#7b8794; --line:#e6eaf0;
-  --brand:#0fb9a6; --brand-d:#0a9c8c; --pos:#12b76a; --neg:#f5476b; --neg-bg:#fff0f4; --pos-bg:#eafaf1;
+  --bg:#f1effb; --bg-top:#d9d1f6; --surface:#ffffff; --ink:#15131f; --mut:#6f6b80; --line:#e5e1f3;
+  --brand:#5b43d6; --brand-d:#4a34c4; --pos:#12b76a; --neg:#f5476b; --neg-bg:#fff0f4; --pos-bg:#eafaf1;
   --amber:#f59e0b; --amber-bg:#fff7ed; --amber-line:#fed7aa; --violet:#6b5ce7;
-  --shadow:0 6px 20px rgba(21,32,48,.08); --shadow-lg:0 12px 34px rgba(21,32,48,.16);
-  --field:#f4f6f9; --violet-bg:#efedff; --brand-bg:#e3f6f3; --amber-ink:#b45309;
+  --shadow:0 6px 20px rgba(60,40,140,.08); --shadow-lg:0 12px 34px rgba(60,40,140,.18);
+  --field:#f3f1fa; --violet-bg:#efedff; --brand-bg:#ebe8fb; --amber-ink:#b45309;
 }
 html.dark{
-  --bg:#0e151e; --surface:#18222f; --ink:#e8edf3; --mut:#93a1b1; --line:#2a3646;
+  --bg:#100f17; --bg-top:#261c4d; --surface:#1d1c24; --ink:#f1eff8; --mut:#a09cb3; --line:#2e2c3a;
+  --brand:#7a64ee; --brand-d:#a99bff;
   --pos-bg:#11352a; --neg-bg:#3b1b27; --amber-bg:#35290f; --amber-line:#6b4e16;
   --shadow:0 6px 20px rgba(0,0,0,.35); --shadow-lg:0 12px 34px rgba(0,0,0,.5);
-  --field:#212d3c; --violet-bg:#2a2752; --brand-bg:#12342f; --amber-ink:#fbbf24; --violet:#9b8ff5;
+  --field:#27252f; --violet-bg:#2a2752; --brand-bg:#2b2558; --amber-ink:#fbbf24; --violet:#9b8ff5;
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;font-size:15px;line-height:1.4}
-#app{max-width:480px;margin:0 auto;min-height:100%;background:var(--bg);position:relative;padding-bottom:112px}
+body{background:var(--bg) linear-gradient(180deg,var(--bg-top) 0,var(--bg) 340px) no-repeat;color:var(--ink);font-family:Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;font-size:15px;line-height:1.4}
+#app{max-width:480px;margin:0 auto;min-height:100%;position:relative;padding-bottom:112px}
 .num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .pos{color:var(--pos)} .neg{color:var(--neg)} .amberc{color:var(--amber)}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
@@ -360,7 +363,7 @@ function helpBody(s,close){{
     '<li>Only contacts saved in your Google account appear. On iPhone: Settings → Contacts → Accounts → Gmail → turn Contacts on.</li></ul>'+
     '<h4>Your account</h4><ul>'+
     '<li>Sign in with the same email or Google account on phone and laptop to see the same data. You stay signed in until you log out.</li>'+
-    '<li>Tap the \u{1F4A1} bulb at the top to switch between light and dark theme.</li>'+
+    '<li>Tap the \u{1F319} moon / \u2600\uFE0F sun button at the top to switch between light and dark theme.</li>'+
     '<li>For an app icon: open the browser menu or Share button and choose <b>Add to Home Screen</b>.</li></ul>';
     s.appendChild(d);
     if(close){var b=el('button','btn','Got it');b.style.marginTop='12px';b.onclick=close;s.appendChild(b);}
@@ -399,7 +402,7 @@ function render(){
 }
 function topbar(){
   var h=el('div','tbar');
-  h.innerHTML='<div class="brand">Owezy</div><button class="themeb" title="Dark / light theme">\u{1F4A1}</button><span class="uname">'+esc(S.user.name||'')+'</span><button class="lo">Log out</button>';
+  h.innerHTML='<div class="brand">Owezy</div><button class="themeb" title="Dark / light theme">'+(document.documentElement.classList.contains('dark')?'\u2600\uFE0F':'\u{1F319}')+'</button><span class="uname">'+esc(S.user.name||'')+'</span><button class="lo">Log out</button>';
   h.querySelector('.themeb').onclick=toggleTheme;
   h.querySelector('.lo').onclick=function(){if(confirm('Log out?'))signOutNow();};
   return h;
@@ -504,7 +507,7 @@ function statementCanvas(f){
   var c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;var x=c.getContext('2d');x.scale(sc,sc);
   var F='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
   x.fillStyle='#ffffff';x.fillRect(0,0,W,H);
-  var g=x.createLinearGradient(0,0,W,headH);g.addColorStop(0,'#0fb9a6');g.addColorStop(1,'#0a9c8c');x.fillStyle=g;x.fillRect(0,0,W,headH);
+  var g=x.createLinearGradient(0,0,W,headH);g.addColorStop(0,'#6a52e0');g.addColorStop(1,'#4a34c4');x.fillStyle=g;x.fillRect(0,0,W,headH);
   x.fillStyle='#ffffff';x.textBaseline='alphabetic';x.textAlign='left';
   x.font='600 15px '+F;x.fillText('Owezy · Statement',pad,40);
   x.font='800 28px '+F;x.fillText(clipText(x,f.name,W-2*pad),pad,76);
@@ -521,9 +524,9 @@ function statementCanvas(f){
     x.textAlign='right';x.font='700 15px '+F;x.fillStyle=l.amt>0?'#152030':'#12b76a';x.fillText((l.amt>0?'':'− ')+money(Math.abs(l.amt)),xAmt,y+29);x.textAlign='left';
     y+=rowH;
   });
-  x.fillStyle=net>0?'#eafaf1':net<0?'#fff0f4':'#f4f6f9';x.fillRect(0,y,W,totH);
+  x.fillStyle=net>0?'#ebe8fb':net<0?'#fff0f4':'#f4f6f9';x.fillRect(0,y,W,totH);
   x.fillStyle='#152030';x.font='700 16px '+F;x.fillText(clipText(x,net>0?'Total — '+f.name+' owes':net<0?'Total — owed to '+f.name:'All settled',W-2*pad-170),pad,y+40);
-  x.textAlign='right';x.font='800 22px '+F;x.fillStyle=net>0?'#0a9c8c':net<0?'#f5476b':'#152030';x.fillText(money(Math.abs(net)),xAmt,y+42);x.textAlign='left';
+  x.textAlign='right';x.font='800 22px '+F;x.fillStyle=net>0?'#4a34c4':net<0?'#f5476b':'#152030';x.fillText(money(Math.abs(net)),xAmt,y+42);x.textAlign='left';
   y+=totH;
   if(showUpi&&hasQr){
     var am=Math.round(net*100)/100,qr=null;
@@ -936,8 +939,8 @@ function sheetGroupExpense(gid){
 
 /* ====== theme ====== */
 function applyTheme(){var d=false;try{d=localStorage.getItem('owezy_theme')==='dark';}catch(e){}document.documentElement.classList.toggle('dark',d);
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#0e151e':'#0fb9a6');}
-function toggleTheme(){var d=!document.documentElement.classList.contains('dark');try{localStorage.setItem('owezy_theme',d?'dark':'light');}catch(e){}applyTheme();}
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#1d1c24':'#ffffff');}
+function toggleTheme(){var d=!document.documentElement.classList.contains('dark');try{localStorage.setItem('owezy_theme',d?'dark':'light');}catch(e){}applyTheme();render();}
 applyTheme();
 
 /* ====== SETTINGS tab ====== */
