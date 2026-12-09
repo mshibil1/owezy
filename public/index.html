@@ -353,11 +353,6 @@ function helpBody(s,close){{
     '<h4>EMI</h4><ul>'+
     '<li>Tap <b>+</b> and enter the monthly amount, number of months, start month and due day. Owezy builds the schedule.</li>'+
     '<li>Tap an installment to mark it paid or unpaid. Due and overdue ones show under <b>Needs attention</b>.</li></ul>'+
-    '<h4>Finance</h4><ul>'+
-    '<li>Track your own money month by month. Tap <b>+</b> and choose <b>Income</b> (salary), <b>Expense</b> (rent, food, bills) or <b>Saving</b> (emergency fund, savings, investment).</li>'+
-    '<li>Turn on <b>Repeats every month</b> for things like salary, rent or a monthly SIP, so you enter them only once.</li>'+
-    '<li><b>Left</b> shows income minus expenses and savings for that month. Use the arrows to see other months.</li>'+
-    '<li>Tap any entry to change or delete it.</li></ul>'+
     '<h4>Google contacts (first time only)</h4><ul>'+
     '<li>Pick your Google account, then tap <b>Advanced</b> → <b>Go to owezy</b> → <b>Allow</b>.</li>'+
     '<li>Only contacts saved in your Google account appear. On iPhone: Settings → Contacts → Accounts → Gmail → turn Contacts on.</li></ul>'+
@@ -412,7 +407,7 @@ function header(){
 }
 function nav(){
   var n=el('div','nav');
-  [['friends','\u{1F465}','Friends'],['emi','\u{1F4C5}','EMI'],['finance','\u{1F4B0}','Finance'],['more','\u2699\uFE0F','Settings']].forEach(function(x){
+  [['friends','\u{1F465}','Friends'],['emi','\u{1F4C5}','EMI'],['more','\u2699\uFE0F','Settings']].forEach(function(x){
     var b=el('button',tab===x[0]&&!detailFriend&&!detailGroup?'on':'');
     b.innerHTML='<span class="ic">'+x[1]+'</span>'+x[2];
     b.onclick=function(){tab=x[0];detailFriend=null;detailGroup=null;friendsView='list';emiView='list';splitView='list';render();};
