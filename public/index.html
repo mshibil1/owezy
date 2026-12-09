@@ -15,7 +15,7 @@
   --brand:#0fb9a6; --brand-d:#0a9c8c; --pos:#12b76a; --neg:#f5476b; --neg-bg:#fff0f4; --pos-bg:#eafaf1;
   --amber:#f59e0b; --amber-bg:#fff7ed; --amber-line:#fed7aa; --violet:#6b5ce7;
   --shadow:0 6px 20px rgba(21,32,48,.08); --shadow-lg:0 12px 34px rgba(21,32,48,.16);
-  --field:#f4f6f9; --violet-bg:var(--violet-bg); --brand-bg:var(--brand-bg); --amber-ink:#b45309;
+  --field:#f4f6f9; --violet-bg:#efedff; --brand-bg:#e3f6f3; --amber-ink:#b45309;
 }
 html.dark{
   --bg:#0e151e; --surface:#18222f; --ink:#e8edf3; --mut:#93a1b1; --line:#2a3646;
@@ -27,17 +27,18 @@ html.dark{
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;font-size:15px;line-height:1.4}
-#app{max-width:480px;margin:0 auto;min-height:100%;background:var(--bg);position:relative;padding-bottom:92px}
+#app{max-width:480px;margin:0 auto;min-height:100%;background:var(--bg);position:relative;padding-bottom:112px}
 .num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .pos{color:var(--pos)} .neg{color:var(--neg)} .amberc{color:var(--amber)}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
 input,select{font-family:inherit;font-size:15px}
-.top{background:linear-gradient(160deg,var(--brand) 0%,var(--brand-d) 100%);color:#fff;padding:20px 18px 26px;border-radius:0 0 22px 22px;position:relative;overflow:hidden}
-.top:after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.08)}
-.top .hi{font-size:13px;opacity:.85}
-.top .who{font-weight:700;font-size:16px}
-.logout{position:absolute;right:16px;top:18px;font-size:12px;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:20px;color:#fff}
-.themeb{right:96px}
+.tbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:11px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.tbar .brand{font-weight:800;font-size:18px;letter-spacing:-.02em;flex:1}
+.tbar button{background:var(--brand-bg);color:var(--brand-d);padding:8px 14px;border-radius:12px;font-weight:700;font-size:13px}
+.tbar .uname{display:none;font-weight:600;font-size:14.5px;padding:0 6px}
+.top{padding:18px 16px 0}
+.top .who{font-weight:800;font-size:28px;letter-spacing:-.03em;line-height:1.15}
+.top .hi{font-size:14px;color:var(--mut);margin-top:4px}
 .field textarea{width:100%;padding:11px 13px;background:var(--field);border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font-family:inherit;font-size:14px;line-height:1.4;resize:vertical;min-height:84px}
 .field textarea:focus{outline:none;border-color:var(--brand);background:var(--surface)}
 .seg button.sv.on{background:var(--violet-bg);border-color:var(--violet);color:var(--violet)}
@@ -60,11 +61,10 @@ input,select{font-family:inherit;font-size:15px}
 .help h4{font-size:13px;color:var(--brand-d);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 6px}
 .help ul{padding-left:18px}
 .help li{margin-bottom:7px;font-size:14px;line-height:1.45}
-.sync{position:absolute;right:16px;top:48px;font-size:11px;opacity:.85}
 .balwrap{display:flex;gap:10px;margin-top:16px}
-.bal{flex:1;background:rgba(255,255,255,.14);border-radius:14px;padding:12px 14px}
-.bal .l{font-size:11px;opacity:.85;text-transform:uppercase;letter-spacing:.06em}
-.bal .v{font-size:20px;font-weight:800;margin-top:3px}
+.bal{flex:1;background:var(--surface);box-shadow:var(--shadow);border-radius:18px;padding:14px 16px}
+.bal .l{font-size:13px;font-weight:700}
+.bal .v{font-size:24px;font-weight:800;margin-top:4px}
 .wrap{padding:16px}
 .sec-title{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:18px 4px 10px}
 .card{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
@@ -78,11 +78,11 @@ input,select{font-family:inherit;font-size:15px}
 .rowbtn .tag{font-size:11px;color:var(--mut)}
 .empty{text-align:center;color:var(--mut);padding:40px 20px;font-size:14px}
 .empty .big{font-size:40px;margin-bottom:10px}
-.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:var(--surface);border-top:1px solid var(--line);display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(21,32,48,.06)}
-.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut);font-size:11px;font-weight:600;padding:4px}
-.nav button.on{color:var(--brand)}
-.nav .ic{font-size:21px;line-height:1}
-.fab{position:fixed;bottom:78px;right:calc(50% - 240px + 18px);width:56px;height:56px;border-radius:50%;background:var(--brand);color:#fff;box-shadow:var(--shadow-lg);display:flex;align-items:center;justify-content:center;font-size:28px;z-index:20}
+.nav{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:14px;right:14px;max-width:452px;margin:0 auto;background:var(--surface);display:flex;gap:4px;padding:6px;border-radius:26px;box-shadow:var(--shadow-lg);z-index:25}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut);font-size:11px;font-weight:700;padding:8px 4px;border-radius:20px}
+.nav button.on{background:var(--brand);color:#fff}
+.nav .ic{font-size:20px;line-height:1}
+.fab{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));right:calc(50% - 240px + 18px);width:56px;height:56px;border-radius:50%;background:var(--brand);color:#fff;box-shadow:var(--shadow-lg);display:flex;align-items:center;justify-content:center;font-size:28px;z-index:20}
 @media(max-width:480px){.fab{right:18px}}
 .scrim{position:fixed;inset:0;background:rgba(21,32,48,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .18s}
 .scrim.on{opacity:1;pointer-events:auto}
@@ -149,21 +149,23 @@ input,select{font-family:inherit;font-size:15px}
 .center-load{display:flex;height:60vh;align-items:center;justify-content:center;color:var(--mut)}
 /* ====== desktop layout ====== */
 @media(min-width:900px){
-  body.authed #app{max-width:none;margin:0;padding:28px 40px 60px 280px}
-  body.authed .top,body.authed .wrap{max-width:860px;margin-left:auto;margin-right:auto}
-  body.authed .top{border-radius:22px;padding:26px 28px 30px}
-  body.authed .logout{right:24px;top:24px;font-size:13px}
-  body.authed .themeb{right:110px}
-  body.authed .sync{right:26px;top:58px}
-  body.authed .bal .v{font-size:26px}
-  body.authed .wrap{padding:18px 0}
+  body.authed #app{max-width:none;margin:0;padding:0 0 60px}
+  .tbar{padding:13px 24px;gap:10px}
+  .tbar .brand{font-size:20px}
+  .tbar .uname{display:inline}
+  .tbar button{font-size:14px;padding:9px 16px}
+  body.authed .top{padding:26px 24px 0}
+  body.authed .top .who{font-size:36px}
+  body.authed .top .hi{font-size:16px}
+  body.authed .bal .v{font-size:28px}
+  body.authed .wrap{padding:18px 24px}
   body.authed .kpis{grid-template-columns:repeat(4,1fr)}
-  .nav{top:0;bottom:0;left:0;right:auto;width:240px;max-width:none;margin:0;flex-direction:column;justify-content:flex-start;gap:6px;padding:26px 14px;border-top:none;border-right:1px solid var(--line);box-shadow:none}
-  .nav:before{content:"\1F4B8  Owezy";font-weight:800;font-size:22px;color:var(--brand-d);padding:2px 12px 22px;letter-spacing:-.02em}
-  .nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;padding:12px 14px;border-radius:12px}
-  .nav button:hover{background:var(--field)}
-  .nav button.on{background:var(--brand-bg)}
-  .fab{right:44px;bottom:40px;width:62px;height:62px}
+  .nav{top:10px;bottom:auto;left:150px;right:auto;max-width:none;margin:0;background:var(--field);border-radius:24px;padding:5px;box-shadow:none;z-index:31}
+  .nav .ic{display:none}
+  .nav button{flex:none;flex-direction:row;font-size:14.5px;padding:9px 18px;border-radius:20px;color:var(--ink)}
+  .nav button:hover{background:var(--line)}
+  .nav button.on,.nav button.on:hover{background:var(--brand);color:#fff}
+  .fab{right:32px;bottom:32px;width:62px;height:62px}
   .scrim{align-items:center}
   .sheet{max-width:460px;border-radius:22px;padding-bottom:20px}
   .rowbtn:hover,.analysis-link:hover{box-shadow:var(--shadow-lg)}
@@ -381,6 +383,7 @@ function render(){
   document.body.classList.toggle('authed',!!S.user);
   if(!booted){app.appendChild(el('div','center-load','Loading Owezy…'));return;}
   if(!S.user){app.appendChild(renderLogin());return;}
+  app.appendChild(topbar());
   if(detailFriend){app.appendChild(renderFriendDetail());app.appendChild(nav());return;}
   if(detailGroup){app.appendChild(renderGroupDetail());app.appendChild(nav());return;}
   app.appendChild(header());
@@ -394,15 +397,18 @@ function render(){
   if(!inAnalysis)app.appendChild(fab());
   app.appendChild(nav());
 }
-function header(){
-  var t=totals();
-  var h=el('div','top');
-  h.innerHTML='<div class="hi">Owezy</div><div class="who">'+S.user.name+'</div>'+
-    '<button class="logout themeb" title="Dark / light theme">\u{1F4A1}</button><button class="logout lo">Log out</button><div class="sync">'+(status==='busy'?'Syncing…':'Synced')+'</div>'+
-    '<div class="balwrap"><div class="bal"><div class="l">You are owed</div><div class="v num">'+money(t.owed)+'</div></div>'+
-    '<div class="bal"><div class="l">You owe</div><div class="v num">'+money(t.owe)+'</div></div></div>';
+function topbar(){
+  var h=el('div','tbar');
+  h.innerHTML='<div class="brand">Owezy</div><button class="themeb" title="Dark / light theme">\u{1F4A1}</button><span class="uname">'+esc(S.user.name||'')+'</span><button class="lo">Log out</button>';
   h.querySelector('.themeb').onclick=toggleTheme;
   h.querySelector('.lo').onclick=function(){if(confirm('Log out?'))signOutNow();};
+  return h;
+}
+function header(){
+  var t=totals(),h=el('div','top'),d=new Date();
+  h.innerHTML='<div class="who">Welcome, '+esc(String(S.user.name||'').split(' ')[0])+'</div><div class="hi">'+d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' \u00b7 '+(status==='busy'?'Syncing\u2026':'Synced')+'</div>'+
+    '<div class="balwrap"><div class="bal"><div class="l">You are owed</div><div class="v num pos">'+money(t.owed)+'</div></div>'+
+    '<div class="bal"><div class="l">You owe</div><div class="v num neg">'+money(t.owe)+'</div></div></div>';
   return h;
 }
 function nav(){
