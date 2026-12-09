@@ -936,13 +936,19 @@ applyTheme();
 
 /* ====== SETTINGS tab ====== */
 var moreMsg='';
+var moreOpen='';
 function renderMore(w){
-  w.appendChild(el('div','sec-title','Payment link & WhatsApp messages'));
-  var c1=el('div','card');settingsBody(c1,null);
-  if(moreMsg){var ok=el('div',null,moreMsg);ok.style.cssText='color:var(--pos);font-weight:700;font-size:13px;text-align:center;margin-top:10px';c1.appendChild(ok);moreMsg='';}
-  w.appendChild(c1);
-  w.appendChild(el('div','sec-title','How to use Owezy'));
-  var c2=el('div','card');helpBody(c2,null);w.appendChild(c2);
+  [['pay','\u{1F4B3}','Payment link & WhatsApp messages','UPI ID and reminder wording',settingsBody],
+   ['help','\u{1F4D6}','How to use Owezy','Simple steps for each part',helpBody]].forEach(function(x){
+    var c=el('div','card'),open=moreOpen===x[0];c.style.marginBottom='12px';
+    var h=el('div');h.style.cssText='display:flex;align-items:center;gap:12px;cursor:pointer';
+    h.innerHTML='<div style="font-size:26px">'+x[1]+'</div><div style="flex:1"><div style="font-weight:700;font-size:15.5px">'+x[2]+'</div><div style="color:var(--mut);font-size:12.5px;margin-top:2px">'+x[3]+'</div></div><div style="color:var(--mut);font-size:20px">'+(open?'\u25BE':'\u203A')+'</div>';
+    h.onclick=function(){moreOpen=open?'':x[0];render();};c.appendChild(h);
+    if(open){var bd=el('div');bd.style.cssText='margin-top:14px;padding-top:14px;border-top:1.5px solid var(--line)';x[4](bd,null);
+      if(x[0]==='pay'&&moreMsg){var ok=el('div',null,moreMsg);ok.style.cssText='color:var(--pos);font-weight:700;font-size:13px;text-align:center;margin-top:10px';bd.appendChild(ok);moreMsg='';}
+      c.appendChild(bd);}
+    w.appendChild(c);
+  });
 }
 
 /* ====== FINANCE ====== */
