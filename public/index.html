@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#f5f5f7">
+<meta name="theme-color" content="#b9c8c4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Owezy">
@@ -13,20 +13,22 @@
 <title>Owezy — money between friends</title>
 <style>
 :root{
-  --bg:#f5f5f7; --surface:#ffffff; --solid:#f5f5f7; --ink:#1c1c1e; --mut:#6e6e73; --line:rgba(0,0,0,.06); --sep:rgba(0,0,0,.08); --bar:transparent;
-  --brand:#5b45d9; --brand-d:#5b45d9; --on-brand:#ffffff; --pos:#1e9e5a; --neg:#e5484d; --neg-bg:rgba(229,72,77,.10); --pos-bg:rgba(30,158,90,.12);
-  --amber:#e08a00; --amber-bg:rgba(224,138,0,.12); --amber-line:rgba(224,138,0,.3); --violet:#5b45d9;
-  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.04); --shadow-lg:0 10px 28px rgba(0,0,0,.18);
-  --field:#ececf0; --violet-bg:rgba(91,69,217,.10); --brand-bg:rgba(91,69,217,.10); --amber-ink:#9a5b00;
+  --bg:#e9ebe6; --surface:#fbfaf6; --solid:#f1f0ea; --ink:#222b2a; --mut:#6c7774; --line:rgba(34,43,42,.06); --sep:rgba(34,43,42,.09); --bar:transparent;
+  --brand:#5d7d79; --brand-d:#4c6a66; --on-brand:#ffffff; --pos:#2f8f6a; --neg:#c8564b; --neg-bg:rgba(200,86,75,.11); --pos-bg:rgba(47,143,106,.12);
+  --amber:#c9953f; --amber-bg:rgba(201,149,63,.14); --amber-line:rgba(201,149,63,.32); --violet:#5d7d79;
+  --shadow:0 1px 2px rgba(34,43,42,.04),0 6px 18px rgba(60,80,78,.07); --shadow-lg:0 12px 30px rgba(40,60,58,.25);
+  --field:#e4e5de; --violet-bg:rgba(93,125,121,.13); --brand-bg:rgba(93,125,121,.13); --amber-ink:#8a5a00;
   --serif:inherit;
-  --wash:#f5f5f7; --blobs:none;
+  --wash:linear-gradient(180deg,#b9c8c4 0%,#d3dad5 22%,#e9ebe6 48%,#efe9dd 100%);
+  --blobs:none;
 }
 html.dark{
-  --bg:#000000; --surface:#1c1c1e; --solid:#1c1c1e; --ink:#ffffff; --mut:#a1a1a6; --line:rgba(255,255,255,.08); --sep:rgba(255,255,255,.10);
-  --brand:#8f7cf7; --brand-d:#a99bff; --on-brand:#ffffff; --pos:#30d158; --neg:#ff6961; --pos-bg:rgba(48,209,88,.16); --neg-bg:rgba(255,105,97,.16);
-  --shadow:none; --shadow-lg:0 10px 28px rgba(0,0,0,.6);
-  --field:#2c2c2e; --violet-bg:rgba(143,124,247,.18); --brand-bg:rgba(143,124,247,.18); --amber-ink:#ffb340; --violet:#8f7cf7;
-  --wash:#000000; --blobs:none;
+  --bg:#161c1c; --surface:#222a2a; --solid:#1d2424; --ink:#f2f4f1; --mut:#a9b4b1; --line:rgba(255,255,255,.07); --sep:rgba(255,255,255,.10);
+  --brand:#9fbcb7; --brand-d:#b5cdc8; --on-brand:#162020; --pos:#6fd6a4; --neg:#f0897e; --pos-bg:rgba(111,214,164,.15); --neg-bg:rgba(240,137,126,.16);
+  --shadow:none; --shadow-lg:0 12px 30px rgba(0,0,0,.55);
+  --field:#2c3636; --violet-bg:rgba(159,188,183,.16); --brand-bg:rgba(159,188,183,.16); --amber-ink:#e8c684; --violet:#9fbcb7;
+  --wash:linear-gradient(180deg,#27383a 0%,#1b2424 30%,#161c1c 60%,#1d1b17 100%);
+  --blobs:none;
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -376,7 +378,7 @@ html.dark .card,html.dark .rowbtn,html.dark .kpi,html.dark .mon,html.dark .analy
 .analysis-link{border:0;border-radius:16px;color:var(--brand);box-shadow:var(--shadow)}
 .btn{border-radius:14px}
 .btn.ghost{background:var(--field);border:0;color:var(--ink)}
-.fab,html.dark .fab{background:var(--brand);color:#fff}
+.fab,html.dark .fab{background:var(--brand);color:var(--on-brand)}html{background-attachment:fixed}
 .nav button.on,html.dark .nav button.on{color:var(--brand)}
 .field input,.field select,.field textarea{border:0}
 .sheet .field input,.sheet .field select,.sheet .field textarea{background:var(--surface)}
@@ -714,7 +716,7 @@ function statementCanvas(f){
   var c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;var x=c.getContext('2d');x.scale(sc,sc);
   var F='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
   x.fillStyle='#ffffff';x.fillRect(0,0,W,H);
-  var g=x.createLinearGradient(0,0,W,headH);g.addColorStop(0,'#5b45d9');g.addColorStop(1,'#5b45d9');x.fillStyle=g;x.fillRect(0,0,W,headH);
+  var g=x.createLinearGradient(0,0,W,headH);g.addColorStop(0,'#7f9a96');g.addColorStop(1,'#5d7d79');x.fillStyle=g;x.fillRect(0,0,W,headH);
   x.fillStyle='#ffffff';x.textBaseline='alphabetic';x.textAlign='left';
   x.font='600 15px '+F;x.fillText('Owezy · Statement',pad,40);
   x.font='800 28px '+F;x.fillText(clipText(x,f.name,W-2*pad),pad,76);
@@ -731,9 +733,9 @@ function statementCanvas(f){
     x.textAlign='right';x.font='700 15px '+F;x.fillStyle=l.amt>0?'#152030':'#12b76a';x.fillText((l.amt>0?'':'− ')+money(Math.abs(l.amt)),xAmt,y+29);x.textAlign='left';
     y+=rowH;
   });
-  x.fillStyle=net>0?'#efedfb':net<0?'#fff0f4':'#f4f6f9';x.fillRect(0,y,W,totH);
+  x.fillStyle=net>0?'#e6ecea':net<0?'#fff0f4':'#f4f6f9';x.fillRect(0,y,W,totH);
   x.fillStyle='#152030';x.font='700 16px '+F;x.fillText(clipText(x,net>0?'Total — '+f.name+' owes':net<0?'Total — owed to '+f.name:'All settled',W-2*pad-170),pad,y+40);
-  x.textAlign='right';x.font='800 22px '+F;x.fillStyle=net>0?'#5b45d9':net<0?'#f5476b':'#152030';x.fillText(money(Math.abs(net)),xAmt,y+42);x.textAlign='left';
+  x.textAlign='right';x.font='800 22px '+F;x.fillStyle=net>0?'#4c6a66':net<0?'#f5476b':'#152030';x.fillText(money(Math.abs(net)),xAmt,y+42);x.textAlign='left';
   y+=totH;
   if(showUpi&&hasQr){
     var am=Math.round(net*100)/100,qr=null;
@@ -1146,7 +1148,7 @@ function sheetGroupExpense(gid){
 
 /* ====== theme ====== */
 function applyTheme(){var d=false;try{d=localStorage.getItem('owezy_theme')==='dark';}catch(e){}document.documentElement.classList.toggle('dark',d);
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#000000':'#f5f5f7');}
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#27383a':'#b9c8c4');}
 function toggleTheme(){var d=!document.documentElement.classList.contains('dark');try{localStorage.setItem('owezy_theme',d?'dark':'light');}catch(e){}applyTheme();render();}
 applyTheme();
 
