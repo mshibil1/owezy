@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#e8ebf2">
+<meta name="theme-color" content="#f2f2f7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Owezy">
@@ -9,31 +9,29 @@
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="icon" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <title>Owezy — money between friends</title>
 <style>
 :root{
-  --bg:#e8ebf2; --surface:rgba(255,255,255,.58); --solid:#f3f5fa; --ink:#131a2b; --mut:#6b7385; --line:rgba(255,255,255,.75); --bar:rgba(255,255,255,.45);
-  --brand:#2f5be0; --brand-d:#2f5be0; --pos:#1f9d6b; --neg:#d9534f; --neg-bg:rgba(217,83,79,.12); --pos-bg:rgba(31,157,107,.12);
-  --amber:#f59e0b; --amber-bg:rgba(245,158,11,.14); --amber-line:rgba(245,158,11,.35); --violet:#8a7be8;
-  --shadow:0 1px 1px rgba(255,255,255,.6) inset,0 10px 30px rgba(70,85,140,.10); --shadow-lg:0 16px 40px rgba(60,75,130,.20);
-  --field:rgba(255,255,255,.62); --violet-bg:rgba(138,123,232,.14); --brand-bg:rgba(47,91,224,.10); --amber-ink:#b45309;
-  --wash:linear-gradient(180deg,#e3e7f0 0%,#eceef5 50%,#e6e9f3 100%);
-  --blobs:radial-gradient(38% 30% at 72% 24%,rgba(255,196,160,.75),transparent 70%),radial-gradient(46% 36% at 40% 40%,rgba(132,160,255,.55),transparent 72%),radial-gradient(40% 30% at 85% 55%,rgba(196,176,255,.45),transparent 70%),radial-gradient(50% 30% at 15% 85%,rgba(150,180,255,.30),transparent 70%);
+  --bg:#f2f2f7; --surface:#ffffff; --solid:#f2f2f7; --ink:#000000; --mut:#8a8a8e; --line:rgba(60,60,67,.14); --bar:rgba(249,249,249,.82);
+  --brand:#007aff; --brand-d:#007aff; --pos:#34c759; --neg:#ff3b30; --neg-bg:rgba(255,59,48,.12); --pos-bg:rgba(52,199,89,.14);
+  --amber:#ff9500; --amber-bg:rgba(255,149,0,.14); --amber-line:rgba(255,149,0,.35); --violet:#5856d6;
+  --shadow:none; --shadow-lg:0 10px 30px rgba(0,0,0,.18);
+  --field:rgba(118,118,128,.12); --violet-bg:rgba(88,86,214,.12); --brand-bg:rgba(0,122,255,.12); --amber-ink:#c93400;
+  --wash:#f2f2f7; --blobs:none;
 }
 html.dark{
-  --bg:#0c0f17; --surface:rgba(255,255,255,.07); --solid:#171b26; --ink:#eef1f8; --mut:#9aa3b8; --line:rgba(255,255,255,.10); --bar:rgba(16,19,28,.55);
-  --brand:#7d9bff; --brand-d:#9db3ff; --pos:#5fcf95; --neg:#f07b7b; --pos-bg:rgba(95,207,149,.14); --neg-bg:rgba(240,123,123,.14);
-  --amber-bg:rgba(245,158,11,.16); --amber-line:rgba(245,158,11,.35); --violet:#b3a6ff;
-  --shadow:0 1px 1px rgba(255,255,255,.05) inset,0 10px 30px rgba(0,0,0,.35); --shadow-lg:0 16px 40px rgba(0,0,0,.55);
-  --field:rgba(255,255,255,.08); --violet-bg:rgba(179,166,255,.14); --brand-bg:rgba(125,155,255,.16); --amber-ink:#f0c34c;
-  --wash:linear-gradient(180deg,#0e111a 0%,#0c0f17 100%);
-  --blobs:radial-gradient(38% 30% at 72% 20%,rgba(255,150,110,.22),transparent 70%),radial-gradient(46% 36% at 38% 36%,rgba(90,120,255,.30),transparent 72%),radial-gradient(40% 30% at 88% 60%,rgba(150,120,255,.22),transparent 70%);
+  --bg:#000000; --surface:#1c1c1e; --solid:#1c1c1e; --ink:#ffffff; --mut:#98989f; --line:rgba(84,84,88,.55); --bar:rgba(22,22,24,.8);
+  --brand:#0a84ff; --brand-d:#0a84ff; --pos:#30d158; --neg:#ff453a; --pos-bg:rgba(48,209,88,.18); --neg-bg:rgba(255,69,58,.18);
+  --amber:#ff9f0a; --amber-bg:rgba(255,159,10,.18); --amber-line:rgba(255,159,10,.4); --violet:#5e5ce6;
+  --shadow:none; --shadow-lg:0 10px 30px rgba(0,0,0,.6);
+  --field:rgba(118,118,128,.24); --violet-bg:rgba(94,92,230,.2); --brand-bg:rgba(10,132,255,.2); --amber-ink:#ff9f0a;
+  --wash:#000000; --blobs:none;
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{min-height:100%;background:var(--wash) no-repeat;background-size:100% 100%}body{min-height:100vh;position:relative}body::after{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:var(--blobs)}
-body{background:transparent;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;font-size:15px;line-height:1.4}
+body{background:transparent;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,system-ui,sans-serif;font-size:15px;line-height:1.4}
 #app{max-width:480px;margin:0 auto;min-height:100%;position:relative;padding-bottom:112px}
 .num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .pos{color:var(--pos)} .neg{color:var(--neg)} .amberc{color:var(--amber)}
@@ -218,28 +216,47 @@ input,select{font-family:inherit;font-size:15px}
   #app{padding-bottom:96px}
   .fab{bottom:calc(22px + env(safe-area-inset-bottom))}
 }
-/* ====== soft glass look ====== */
+/* ====== iPhone-style look ====== */
 body{letter-spacing:-.01em}
-.card,.rowbtn,.kpi,.bal,.analysis-link,.mon,.nav,.tbar{backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%)}
-.card,.rowbtn,.kpi,.bal,.mon{border-radius:28px}
-.rowbtn:hover,.bal:hover{border-color:var(--line)}
-.sheet{background:var(--solid)}
-.scrim{z-index:100;background:rgba(15,20,40,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.field input:focus,.field select:focus,.field textarea:focus{background:var(--field)}
-.top{padding-top:34px}
-.top .hi{font-size:13px;margin:0 0 6px}
-.top .who{font-weight:400;font-size:32px;letter-spacing:-.03em;line-height:1.15}
-.bal .l{font-weight:500;color:var(--mut)}.bal .v{font-weight:500;font-size:26px}
-.sec-title{font-weight:500;font-size:14px;color:var(--mut)}
-.rowbtn .nm{font-weight:500}.kpi .l{font-weight:500;color:var(--mut)}
-.tbar{border-bottom:0}.tbar .brand{font-weight:500}
-.tbar button{background:var(--field);color:var(--ink);border-radius:999px;border:1px solid var(--line);font-weight:500}
-.btn{font-weight:500;box-shadow:0 8px 22px rgba(47,91,224,.28)}
-.btn.ghost{background:var(--field);color:var(--ink);border:1px solid var(--line)}
-.nav{background:var(--field);border:1px solid var(--line)}
-.nav button{font-weight:500}.nav button.on{font-weight:500}
-.avatar{font-weight:500}
-@media(min-width:900px){.card,.rowbtn,.kpi,.bal,.mon{border-radius:24px}.nav{background:var(--field)}body.authed .top .who{font-size:38px}}
+.card,.rowbtn,.kpi,.bal,.mon{border-radius:14px;border:0}
+.analysis-link{border:0;border-radius:14px}
+.rowbtn{margin-bottom:8px}
+.rowbtn:hover,.bal:hover{border-color:transparent}
+.sheet{background:var(--solid);border-radius:14px 14px 0 0}
+.scrim{z-index:100;background:rgba(0,0,0,.4)}
+.field input,.field select,.field textarea{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.field input:focus,.field select:focus,.field textarea:focus{background:var(--surface)}
+.seg button{border-radius:10px}
+.tbar{border-bottom:.5px solid var(--line)}
+.tbar .brand{font-weight:600;font-size:17px}
+.tbar button{background:none;color:var(--brand);font-weight:400;font-size:17px;padding:6px 4px;border-radius:8px}
+.tbar .themeb{font-size:18px}
+.top{padding-top:18px}
+.top .hi{font-size:13px;margin:0 0 2px;text-transform:uppercase;letter-spacing:.02em;font-weight:600}
+.top .who{font-weight:700;font-size:34px;letter-spacing:-.02em;line-height:1.1}
+.bal .l{font-weight:400;font-size:13px;color:var(--mut)}.bal .v{font-weight:700;font-size:26px}
+.sec-title{font-weight:400;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.02em;margin-left:14px}
+.rowbtn .nm{font-weight:400;font-size:17px}.rowbtn .amt{font-weight:600}
+.kpi .l{font-weight:400;color:var(--mut)}
+.btn{border-radius:12px;font-weight:600;font-size:17px;box-shadow:none}
+.btn.ghost{background:var(--field);color:var(--brand);border:0}
+.btn.wa{background:var(--pos)}
+.nav{background:var(--field);border:0;border-radius:9px;padding:2px;box-shadow:none;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.nav button{border-radius:7px;font-weight:500;color:var(--ink)}
+.nav button.on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+html.dark .nav button.on{background:#636366}
+.avatar{font-weight:600}
+.fab{box-shadow:0 6px 16px rgba(0,122,255,.35)}
+@media(max-width:899px){.nav{border-radius:9px;padding:2px;border:0}.nav button{border-radius:7px;padding:7px 6px;font-size:13px}}
+@media(min-width:900px){
+  .card,.rowbtn,.kpi,.bal,.mon{border-radius:14px}
+  .nav{border-radius:9px;padding:2px;background:var(--field)}
+  .nav button{border-radius:7px;padding:6px 18px;font-size:14px;font-weight:500;color:var(--ink)}
+  .nav button:hover{background:none}
+  .nav button.on,.nav button.on:hover{background:var(--surface);color:var(--ink)}
+  html.dark .nav button.on,html.dark .nav button.on:hover{background:#636366}
+  body.authed .top .who{font-size:34px}
+}
 </style></head>
 <body><div id="app"><div class="center-load">Loading Owezy…</div></div>
 
@@ -570,7 +587,7 @@ function statementCanvas(f){
   var c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;var x=c.getContext('2d');x.scale(sc,sc);
   var F='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
   x.fillStyle='#ffffff';x.fillRect(0,0,W,H);
-  var g=x.createLinearGradient(0,0,W,headH);g.addColorStop(0,'#6f8ff5');g.addColorStop(1,'#2f5be0');x.fillStyle=g;x.fillRect(0,0,W,headH);
+  var g=x.createLinearGradient(0,0,W,headH);g.addColorStop(0,'#007aff');g.addColorStop(1,'#007aff');x.fillStyle=g;x.fillRect(0,0,W,headH);
   x.fillStyle='#ffffff';x.textBaseline='alphabetic';x.textAlign='left';
   x.font='600 15px '+F;x.fillText('Owezy · Statement',pad,40);
   x.font='800 28px '+F;x.fillText(clipText(x,f.name,W-2*pad),pad,76);
@@ -587,9 +604,9 @@ function statementCanvas(f){
     x.textAlign='right';x.font='700 15px '+F;x.fillStyle=l.amt>0?'#152030':'#12b76a';x.fillText((l.amt>0?'':'− ')+money(Math.abs(l.amt)),xAmt,y+29);x.textAlign='left';
     y+=rowH;
   });
-  x.fillStyle=net>0?'#e8eeff':net<0?'#fff0f4':'#f4f6f9';x.fillRect(0,y,W,totH);
+  x.fillStyle=net>0?'#e5f1ff':net<0?'#fff0f4':'#f4f6f9';x.fillRect(0,y,W,totH);
   x.fillStyle='#152030';x.font='700 16px '+F;x.fillText(clipText(x,net>0?'Total — '+f.name+' owes':net<0?'Total — owed to '+f.name:'All settled',W-2*pad-170),pad,y+40);
-  x.textAlign='right';x.font='800 22px '+F;x.fillStyle=net>0?'#2f5be0':net<0?'#f5476b':'#152030';x.fillText(money(Math.abs(net)),xAmt,y+42);x.textAlign='left';
+  x.textAlign='right';x.font='800 22px '+F;x.fillStyle=net>0?'#007aff':net<0?'#f5476b':'#152030';x.fillText(money(Math.abs(net)),xAmt,y+42);x.textAlign='left';
   y+=totH;
   if(showUpi&&hasQr){
     var am=Math.round(net*100)/100,qr=null;
@@ -1002,7 +1019,7 @@ function sheetGroupExpense(gid){
 
 /* ====== theme ====== */
 function applyTheme(){var d=false;try{d=localStorage.getItem('owezy_theme')==='dark';}catch(e){}document.documentElement.classList.toggle('dark',d);
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#0c0f17':'#e8ebf2');}
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#000000':'#f2f2f7');}
 function toggleTheme(){var d=!document.documentElement.classList.contains('dark');try{localStorage.setItem('owezy_theme',d?'dark':'light');}catch(e){}applyTheme();render();}
 applyTheme();
 
