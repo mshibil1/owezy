@@ -498,7 +498,7 @@ function topbar(){
 function header(){
   var t=totals(),h=el('div','top'),d=new Date();
   var tt={friends:['Friends','Money you gave and took, person by person.'],emi:['EMIs','Monthly installments and what is left to pay.'],more:['Settings','Payment link, reminder wording and how to use Owezy.']}[tab]||['Owezy',''];
-  h.innerHTML='<div class="hi">Hi, <span>'+esc(String(S.user.name||'').split(' ')[0])+'</span></div><div class="chip">'+d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' \u00b7 '+(status==='busy'?'Syncing\u2026':'Synced')+'</div><div class="who">'+tt[0]+'</div><div class="desc">'+tt[1]+'</div>'+
+  h.innerHTML='<div class="chip">'+d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' \u00b7 '+(status==='busy'?'Syncing\u2026':'Synced')+'</div><div class="who">'+tt[0]+'</div><div class="desc">'+tt[1]+'</div>'+
     '<div class="balwrap"><div class="bal"><div class="l">You are owed</div><div class="v num pos">'+money(t.owed)+'</div></div>'+
     '<div class="bal"><div class="l">You owe</div><div class="v num neg">'+money(t.owe)+'</div></div></div>';
   return h;
