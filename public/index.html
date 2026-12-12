@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#f2f2f7">
+<meta name="theme-color" content="#fff6ec">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Owezy">
@@ -13,22 +13,23 @@
 <title>Owezy — money between friends</title>
 <style>
 :root{
-  --bg:#f2f2f7; --surface:#ffffff; --solid:#f2f2f7; --ink:#000000; --mut:#8a8a8e; --line:rgba(60,60,67,.16); --bar:rgba(242,242,247,.82);
-  --brand:#007aff; --brand-d:#007aff; --on-brand:#ffffff; --pos:#28a745; --neg:#ff3b30; --neg-bg:rgba(255,59,48,.12); --pos-bg:rgba(52,199,89,.16);
-  --amber:#ff9500; --amber-bg:rgba(255,149,0,.14); --amber-line:rgba(255,149,0,.35); --violet:#5856d6;
-  --shadow:0 1px 2px rgba(0,0,0,.04); --shadow-lg:0 10px 30px rgba(0,0,0,.18);
-  --field:rgba(118,118,128,.12); --violet-bg:rgba(88,86,214,.12); --brand-bg:rgba(0,122,255,.12); --amber-ink:#c93400;
-  --hero:linear-gradient(135deg,#0a84ff 0%,#5e5ce6 100%);
-  --wash:#f2f2f7; --blobs:none;
+  --bg:#fafafa; --surface:rgba(255,255,255,.82); --solid:#ffffff; --ink:#0f1419; --mut:#737373; --line:rgba(0,0,0,.09); --bar:rgba(255,255,255,.7);
+  --brand:#0095f6; --brand-d:#0095f6; --on-brand:#ffffff; --pos:#1fa855; --neg:#ed4956; --neg-bg:rgba(237,73,86,.12); --pos-bg:rgba(31,168,85,.14);
+  --amber:#f77737; --amber-bg:rgba(247,119,55,.14); --amber-line:rgba(247,119,55,.35); --violet:#833ab4;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(131,58,180,.08); --shadow-lg:0 12px 32px rgba(131,58,180,.22);
+  --field:rgba(118,118,128,.10); --violet-bg:rgba(131,58,180,.12); --brand-bg:rgba(0,149,246,.12); --amber-ink:#c2410c;
+  --ig:linear-gradient(45deg,#f9ce34 0%,#f77737 25%,#ee2a7b 55%,#c13584 75%,#6228d7 100%);
+  --hero:var(--ig);
+  --wash:linear-gradient(160deg,#fff6ec 0%,#ffeef5 35%,#f6eeff 70%,#eef3ff 100%);
+  --blobs:radial-gradient(38% 30% at 12% 8%,rgba(249,206,52,.38),transparent 70%),radial-gradient(42% 32% at 88% 14%,rgba(238,42,123,.28),transparent 70%),radial-gradient(46% 34% at 80% 78%,rgba(98,40,215,.24),transparent 70%),radial-gradient(40% 30% at 10% 88%,rgba(247,119,55,.24),transparent 70%);
 }
 html.dark{
-  --bg:#000000; --surface:#1c1c1e; --solid:#1c1c1e; --ink:#ffffff; --mut:#98989f; --line:rgba(84,84,88,.6); --bar:rgba(0,0,0,.72);
-  --brand:#0a84ff; --brand-d:#0a84ff; --pos:#30d158; --neg:#ff453a; --pos-bg:rgba(48,209,88,.18); --neg-bg:rgba(255,69,58,.18);
-  --amber:#ff9f0a; --amber-bg:rgba(255,159,10,.18); --amber-line:rgba(255,159,10,.4); --violet:#5e5ce6;
-  --shadow:none; --shadow-lg:0 10px 30px rgba(0,0,0,.6);
-  --field:rgba(118,118,128,.24); --violet-bg:rgba(94,92,230,.2); --brand-bg:rgba(10,132,255,.2); --amber-ink:#ff9f0a;
-  --hero:linear-gradient(135deg,#0a66d6 0%,#4b49c8 100%);
-  --wash:#000000; --blobs:none;
+  --bg:#000000; --surface:rgba(28,28,30,.78); --solid:#161618; --ink:#f5f5f5; --mut:#a8a8a8; --line:rgba(255,255,255,.12); --bar:rgba(0,0,0,.6);
+  --pos:#3ddc84; --neg:#ff5a67; --pos-bg:rgba(61,220,132,.16); --neg-bg:rgba(255,90,103,.18); --violet:#b98be0;
+  --shadow:none; --shadow-lg:0 12px 32px rgba(0,0,0,.6);
+  --field:rgba(255,255,255,.10); --violet-bg:rgba(131,58,180,.25); --brand-bg:rgba(0,149,246,.2); --amber-ink:#ffb27a;
+  --wash:linear-gradient(160deg,#0a0508 0%,#0d0612 50%,#05060d 100%);
+  --blobs:radial-gradient(38% 30% at 12% 6%,rgba(247,119,55,.26),transparent 70%),radial-gradient(42% 32% at 90% 14%,rgba(238,42,123,.26),transparent 70%),radial-gradient(48% 36% at 78% 82%,rgba(98,40,215,.30),transparent 70%);
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -293,6 +294,24 @@ html.dark .nav button.on{background:#636366}
   .sheet{border-radius:14px}
   .login{background:var(--surface)}
 }
+/* ====== Instagram-style touches ====== */
+html{background-attachment:fixed}
+.card,.rowbtn,.kpi,.mon,.analysis-link{backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
+.sheet .card,.sheet .rowbtn{backdrop-filter:none;-webkit-backdrop-filter:none}
+.tbar .brand{flex:none;margin-right:auto;font-weight:800;font-size:22px;letter-spacing:-.03em;background:var(--ig);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tbar button{color:var(--ink);font-weight:600;font-size:15px}
+.top .who{font-weight:800}
+.balwrap{box-shadow:0 12px 28px rgba(238,42,123,.28)}
+.avatar{background:linear-gradient(var(--solid),var(--solid)) padding-box,var(--ig) border-box;border:2.5px solid transparent;color:var(--ink);width:44px;height:44px}
+.avatar.g{background:linear-gradient(var(--solid),var(--solid)) padding-box,var(--ig) border-box}
+.rowbtn+.rowbtn::before{left:74px}
+.rowbtn .nm{font-weight:600;font-size:15.5px}
+.btn{border-radius:10px;font-size:15px;font-weight:600}
+.btn.ghost{background:var(--field);color:var(--ink)}
+.fab{background:var(--ig);box-shadow:0 10px 24px rgba(238,42,123,.4)}
+.nav button.on{color:var(--ink)}
+.analysis-link{color:var(--ink);font-weight:600;font-size:15px}
+.sec-title{font-weight:600;color:var(--ink);text-transform:none;letter-spacing:0;font-size:15px;margin:22px 6px 10px}
 </style></head>
 <body><div id="app"><div class="center-load">Loading Owezy…</div></div>
 
@@ -624,7 +643,7 @@ function statementCanvas(f){
   var c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;var x=c.getContext('2d');x.scale(sc,sc);
   var F='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
   x.fillStyle='#ffffff';x.fillRect(0,0,W,H);
-  var g=x.createLinearGradient(0,0,W,headH);g.addColorStop(0,'#0a84ff');g.addColorStop(1,'#5e5ce6');x.fillStyle=g;x.fillRect(0,0,W,headH);
+  var g=x.createLinearGradient(0,0,W,headH);g.addColorStop(0,'#f77737');g.addColorStop(.5,'#ee2a7b');g.addColorStop(1,'#6228d7');x.fillStyle=g;x.fillRect(0,0,W,headH);
   x.fillStyle='#ffffff';x.textBaseline='alphabetic';x.textAlign='left';
   x.font='600 15px '+F;x.fillText('Owezy · Statement',pad,40);
   x.font='800 28px '+F;x.fillText(clipText(x,f.name,W-2*pad),pad,76);
@@ -641,9 +660,9 @@ function statementCanvas(f){
     x.textAlign='right';x.font='700 15px '+F;x.fillStyle=l.amt>0?'#152030':'#12b76a';x.fillText((l.amt>0?'':'− ')+money(Math.abs(l.amt)),xAmt,y+29);x.textAlign='left';
     y+=rowH;
   });
-  x.fillStyle=net>0?'#e5f1ff':net<0?'#fff0f4':'#f4f6f9';x.fillRect(0,y,W,totH);
+  x.fillStyle=net>0?'#fdeaf3':net<0?'#fff0f4':'#f4f6f9';x.fillRect(0,y,W,totH);
   x.fillStyle='#152030';x.font='700 16px '+F;x.fillText(clipText(x,net>0?'Total — '+f.name+' owes':net<0?'Total — owed to '+f.name:'All settled',W-2*pad-170),pad,y+40);
-  x.textAlign='right';x.font='800 22px '+F;x.fillStyle=net>0?'#007aff':net<0?'#f5476b':'#152030';x.fillText(money(Math.abs(net)),xAmt,y+42);x.textAlign='left';
+  x.textAlign='right';x.font='800 22px '+F;x.fillStyle=net>0?'#c13584':net<0?'#f5476b':'#152030';x.fillText(money(Math.abs(net)),xAmt,y+42);x.textAlign='left';
   y+=totH;
   if(showUpi&&hasQr){
     var am=Math.round(net*100)/100,qr=null;
@@ -1056,7 +1075,7 @@ function sheetGroupExpense(gid){
 
 /* ====== theme ====== */
 function applyTheme(){var d=false;try{d=localStorage.getItem('owezy_theme')==='dark';}catch(e){}document.documentElement.classList.toggle('dark',d);
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#000000':'#f2f2f7');}
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#000000':'#fff6ec');}
 function toggleTheme(){var d=!document.documentElement.classList.contains('dark');try{localStorage.setItem('owezy_theme',d?'dark':'light');}catch(e){}applyTheme();render();}
 applyTheme();
 
