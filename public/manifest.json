@@ -3,8 +3,8 @@
   "short_name": "Owezy",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f6f9fc",
-  "theme_color": "#1f2f5a",
+  "background_color": "#e4daf0",
+  "theme_color": "#4a3a6b",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
