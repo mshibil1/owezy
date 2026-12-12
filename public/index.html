@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#fff6ec">
+<meta name="theme-color" content="#f6f9fc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Owezy">
@@ -13,28 +13,27 @@
 <title>Owezy — money between friends</title>
 <style>
 :root{
-  --bg:#fafafa; --surface:rgba(255,255,255,.82); --solid:#ffffff; --ink:#0f1419; --mut:#737373; --line:rgba(0,0,0,.09); --bar:rgba(255,255,255,.7);
-  --brand:#0095f6; --brand-d:#0095f6; --on-brand:#ffffff; --pos:#1fa855; --neg:#ed4956; --neg-bg:rgba(237,73,86,.12); --pos-bg:rgba(31,168,85,.14);
-  --amber:#f77737; --amber-bg:rgba(247,119,55,.14); --amber-line:rgba(247,119,55,.35); --violet:#833ab4;
-  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(131,58,180,.08); --shadow-lg:0 12px 32px rgba(131,58,180,.22);
-  --field:rgba(118,118,128,.10); --violet-bg:rgba(131,58,180,.12); --brand-bg:rgba(0,149,246,.12); --amber-ink:#c2410c;
-  --ig:linear-gradient(45deg,#f9ce34 0%,#f77737 25%,#ee2a7b 55%,#c13584 75%,#6228d7 100%);
-  --hero:var(--ig);
-  --wash:linear-gradient(160deg,#fff6ec 0%,#ffeef5 35%,#f6eeff 70%,#eef3ff 100%);
-  --blobs:radial-gradient(38% 30% at 12% 8%,rgba(249,206,52,.38),transparent 70%),radial-gradient(42% 32% at 88% 14%,rgba(238,42,123,.28),transparent 70%),radial-gradient(46% 34% at 80% 78%,rgba(98,40,215,.24),transparent 70%),radial-gradient(40% 30% at 10% 88%,rgba(247,119,55,.24),transparent 70%);
+  --bg:#e6ecf4; --surface:rgba(255,255,255,.66); --solid:#f4f7fb; --ink:#1b2540; --mut:#7c879b; --line:rgba(255,255,255,.9); --sep:rgba(27,37,64,.08); --bar:rgba(255,255,255,.35);
+  --brand:#1f2f5a; --brand-d:#1f2f5a; --on-brand:#ffffff; --pos:#1f9d6b; --neg:#d9534f; --neg-bg:rgba(217,83,79,.10); --pos-bg:rgba(31,157,107,.12);
+  --amber:#e39a2d; --amber-bg:rgba(227,154,45,.14); --amber-line:rgba(227,154,45,.35); --violet:#6f7fb5;
+  --shadow:0 1px 0 rgba(255,255,255,.9) inset,0 12px 30px rgba(60,85,130,.10); --shadow-lg:0 16px 36px rgba(31,47,90,.28);
+  --field:rgba(255,255,255,.6); --violet-bg:rgba(111,127,181,.14); --brand-bg:rgba(31,47,90,.08); --amber-ink:#9a5b00;
+  --hero:none;
+  --wash:linear-gradient(180deg,#f6f9fc 0%,#e3ebf5 45%,#d3e0f0 100%);
+  --blobs:repeating-linear-gradient(90deg,rgba(255,255,255,0) 0,rgba(255,255,255,.55) 26px,rgba(255,255,255,0) 60px,rgba(255,255,255,0) 110px),radial-gradient(60% 40% at 80% 20%,rgba(170,200,240,.55),transparent 70%),radial-gradient(50% 40% at 10% 90%,rgba(150,185,235,.45),transparent 70%);
 }
 html.dark{
-  --bg:#000000; --surface:rgba(28,28,30,.78); --solid:#161618; --ink:#f5f5f5; --mut:#a8a8a8; --line:rgba(255,255,255,.12); --bar:rgba(0,0,0,.6);
-  --pos:#3ddc84; --neg:#ff5a67; --pos-bg:rgba(61,220,132,.16); --neg-bg:rgba(255,90,103,.18); --violet:#b98be0;
-  --shadow:none; --shadow-lg:0 12px 32px rgba(0,0,0,.6);
-  --field:rgba(255,255,255,.10); --violet-bg:rgba(131,58,180,.25); --brand-bg:rgba(0,149,246,.2); --amber-ink:#ffb27a;
-  --wash:linear-gradient(160deg,#0a0508 0%,#0d0612 50%,#05060d 100%);
-  --blobs:radial-gradient(38% 30% at 12% 6%,rgba(247,119,55,.26),transparent 70%),radial-gradient(42% 32% at 90% 14%,rgba(238,42,123,.26),transparent 70%),radial-gradient(48% 36% at 78% 82%,rgba(98,40,215,.30),transparent 70%);
+  --bg:#0c1220; --surface:rgba(255,255,255,.07); --solid:#141b2c; --ink:#eef2f9; --mut:#8e9ab3; --line:rgba(255,255,255,.12); --sep:rgba(255,255,255,.08); --bar:rgba(12,18,32,.5);
+  --brand:#dfe8fb; --brand-d:#cfdcf8; --on-brand:#141b2c; --pos:#5fcf95; --neg:#f07b7b; --pos-bg:rgba(95,207,149,.14); --neg-bg:rgba(240,123,123,.14);
+  --shadow:0 12px 30px rgba(0,0,0,.35); --shadow-lg:0 16px 36px rgba(0,0,0,.6);
+  --field:rgba(255,255,255,.08); --violet-bg:rgba(160,175,230,.16); --brand-bg:rgba(255,255,255,.10); --amber-ink:#f0c34c; --violet:#aab6e6;
+  --wash:linear-gradient(180deg,#0e1525 0%,#0c1220 50%,#111c33 100%);
+  --blobs:repeating-linear-gradient(90deg,rgba(255,255,255,0) 0,rgba(255,255,255,.035) 26px,rgba(255,255,255,0) 60px,rgba(255,255,255,0) 110px),radial-gradient(60% 40% at 80% 15%,rgba(70,110,190,.30),transparent 70%);
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{min-height:100%;background:var(--wash) no-repeat;background-size:100% 100%}body{min-height:100vh;position:relative}body::after{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:var(--blobs)}
-body{background:transparent;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,"Segoe UI",Roboto,system-ui,sans-serif;font-size:15px;line-height:1.4}
+body{background:transparent;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;font-size:15px;line-height:1.4}
 #app{max-width:480px;margin:0 auto;min-height:100%;position:relative;padding-bottom:112px}
 .num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .pos{color:var(--pos)} .neg{color:var(--neg)} .amberc{color:var(--amber)}
@@ -294,24 +293,54 @@ html.dark .nav button.on{background:#636366}
   .sheet{border-radius:14px}
   .login{background:var(--surface)}
 }
-/* ====== Instagram-style touches ====== */
+/* ====== soft finance look ====== */
 html{background-attachment:fixed}
-.card,.rowbtn,.kpi,.mon,.analysis-link{backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
+body::after{inset:0}
+.card,.rowbtn,.kpi,.mon,.analysis-link,.balwrap,.nav,.tbar button{backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%)}
 .sheet .card,.sheet .rowbtn{backdrop-filter:none;-webkit-backdrop-filter:none}
-.tbar .brand{flex:none;margin-right:auto;font-weight:800;font-size:22px;letter-spacing:-.03em;background:var(--ig);-webkit-background-clip:text;background-clip:text;color:transparent}
-.tbar button{color:var(--ink);font-weight:600;font-size:15px}
-.top .who{font-weight:800}
-.balwrap{box-shadow:0 12px 28px rgba(238,42,123,.28)}
-.avatar{background:linear-gradient(var(--solid),var(--solid)) padding-box,var(--ig) border-box;border:2.5px solid transparent;color:var(--ink);width:44px;height:44px}
-.avatar.g{background:linear-gradient(var(--solid),var(--solid)) padding-box,var(--ig) border-box}
-.rowbtn+.rowbtn::before{left:74px}
-.rowbtn .nm{font-weight:600;font-size:15.5px}
-.btn{border-radius:10px;font-size:15px;font-weight:600}
-.btn.ghost{background:var(--field);color:var(--ink)}
-.fab{background:var(--ig);box-shadow:0 10px 24px rgba(238,42,123,.4)}
-.nav button.on{color:var(--ink)}
-.analysis-link{color:var(--ink);font-weight:600;font-size:15px}
-.sec-title{font-weight:600;color:var(--ink);text-transform:none;letter-spacing:0;font-size:15px;margin:22px 6px 10px}
+.card,.kpi,.mon{border-radius:22px;border:1px solid var(--line)}
+.tbar{background:none;border-bottom:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+.tbar .brand{flex:none;margin-right:auto;font-weight:500;font-size:19px;letter-spacing:-.02em}
+.tbar button{background:var(--field);border:1px solid var(--line);color:var(--ink);font-weight:500;font-size:13.5px;padding:8px 14px;border-radius:999px}
+.tbar .themeb{font-size:15px;padding:8px 11px}
+.nav{background:var(--field);border:1px solid var(--line);border-radius:999px;padding:4px}
+.nav button{border-radius:999px;color:var(--mut);font-weight:500}
+.nav button.on,html.dark .nav button.on{background:var(--brand);color:var(--on-brand);font-weight:500;box-shadow:none}
+.top .chip{text-transform:none;letter-spacing:0;font-weight:400;font-size:13px}
+.top .who{font-weight:400;font-size:36px;letter-spacing:-.03em}
+.balwrap{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:8px}
+.bal{color:var(--ink)}
+.bal+.bal{border-left:1px solid var(--sep)}
+.bal .l{color:var(--mut);font-weight:400}
+.bal .v{font-weight:400;font-size:28px;letter-spacing:-.02em;color:var(--ink)}
+.bal .v.pos{color:var(--ink)}.bal .v.neg{color:var(--neg)}
+.rowbtn{background:var(--surface)}
+:not(.rowbtn)+.rowbtn,.rowbtn:first-child{border-radius:22px 22px 0 0}
+.rowbtn:has(+ :not(.rowbtn)),.rowbtn:last-child{border-radius:0 0 22px 22px}
+:not(.rowbtn)+.rowbtn:has(+ :not(.rowbtn)),:not(.rowbtn)+.rowbtn:last-child,.rowbtn:first-child:last-child{border-radius:22px}
+.rowbtn+.rowbtn::before{left:72px;border-top:1px solid var(--sep)}
+.rowbtn .nm{font-weight:500;font-size:15.5px}.rowbtn .amt{font-weight:500}
+.avatar,.avatar.g{background:var(--solid);border:1px solid var(--line);box-shadow:0 4px 10px rgba(60,85,130,.14);color:var(--ink);font-weight:500;width:42px;height:42px}
+.sec-title{font-weight:500;color:var(--ink);text-transform:none;letter-spacing:-.01em;font-size:15px;margin:22px 6px 10px}
+.analysis-link{border-radius:999px;border:1px solid var(--line);color:var(--ink);font-weight:500;font-size:15px}
+.kpi .v{font-weight:500}
+.btn{border-radius:999px;font-weight:500;font-size:15.5px}
+.btn.ghost{background:var(--field);color:var(--ink);border:1px solid var(--line)}
+.fab{background:var(--brand);color:var(--on-brand);box-shadow:var(--shadow-lg)}
+.sheet{border-radius:28px 28px 0 0}.sheet h3{font-weight:500}
+.field input,.field select,.field textarea{background:var(--surface);border:1px solid var(--sep);border-radius:14px}
+.seg{border-radius:999px;padding:3px}.seg button{border-radius:999px}
+.login .hero h1{font-weight:400}
+@media(max-width:899px){.nav{border-radius:999px;padding:4px;border:1px solid var(--line);top:60px}.nav button{border-radius:999px;padding:8px 6px}}
+@media(min-width:900px){
+  .card,.kpi,.mon{border-radius:22px}
+  .nav{border-radius:999px;padding:4px;background:var(--field)}
+  .nav button{border-radius:999px;color:var(--mut)}
+  .nav button.on,.nav button.on:hover,html.dark .nav button.on,html.dark .nav button.on:hover{background:var(--brand);color:var(--on-brand)}
+  body.authed .top .who{font-size:40px}
+  .sheet{border-radius:28px}
+  .login{background:var(--surface);border:1px solid var(--line)}
+}
 </style></head>
 <body><div id="app"><div class="center-load">Loading Owezy…</div></div>
 
@@ -643,7 +672,7 @@ function statementCanvas(f){
   var c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;var x=c.getContext('2d');x.scale(sc,sc);
   var F='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
   x.fillStyle='#ffffff';x.fillRect(0,0,W,H);
-  var g=x.createLinearGradient(0,0,W,headH);g.addColorStop(0,'#f77737');g.addColorStop(.5,'#ee2a7b');g.addColorStop(1,'#6228d7');x.fillStyle=g;x.fillRect(0,0,W,headH);
+  var g=x.createLinearGradient(0,0,W,headH);g.addColorStop(0,'#33477a');g.addColorStop(1,'#1f2f5a');x.fillStyle=g;x.fillRect(0,0,W,headH);
   x.fillStyle='#ffffff';x.textBaseline='alphabetic';x.textAlign='left';
   x.font='600 15px '+F;x.fillText('Owezy · Statement',pad,40);
   x.font='800 28px '+F;x.fillText(clipText(x,f.name,W-2*pad),pad,76);
@@ -660,9 +689,9 @@ function statementCanvas(f){
     x.textAlign='right';x.font='700 15px '+F;x.fillStyle=l.amt>0?'#152030':'#12b76a';x.fillText((l.amt>0?'':'− ')+money(Math.abs(l.amt)),xAmt,y+29);x.textAlign='left';
     y+=rowH;
   });
-  x.fillStyle=net>0?'#fdeaf3':net<0?'#fff0f4':'#f4f6f9';x.fillRect(0,y,W,totH);
+  x.fillStyle=net>0?'#e6ecf6':net<0?'#fff0f4':'#f4f6f9';x.fillRect(0,y,W,totH);
   x.fillStyle='#152030';x.font='700 16px '+F;x.fillText(clipText(x,net>0?'Total — '+f.name+' owes':net<0?'Total — owed to '+f.name:'All settled',W-2*pad-170),pad,y+40);
-  x.textAlign='right';x.font='800 22px '+F;x.fillStyle=net>0?'#c13584':net<0?'#f5476b':'#152030';x.fillText(money(Math.abs(net)),xAmt,y+42);x.textAlign='left';
+  x.textAlign='right';x.font='800 22px '+F;x.fillStyle=net>0?'#1f2f5a':net<0?'#f5476b':'#152030';x.fillText(money(Math.abs(net)),xAmt,y+42);x.textAlign='left';
   y+=totH;
   if(showUpi&&hasQr){
     var am=Math.round(net*100)/100,qr=null;
@@ -1075,7 +1104,7 @@ function sheetGroupExpense(gid){
 
 /* ====== theme ====== */
 function applyTheme(){var d=false;try{d=localStorage.getItem('owezy_theme')==='dark';}catch(e){}document.documentElement.classList.toggle('dark',d);
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#000000':'#fff6ec');}
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#0e1525':'#f6f9fc');}
 function toggleTheme(){var d=!document.documentElement.classList.contains('dark');try{localStorage.setItem('owezy_theme',d?'dark':'light');}catch(e){}applyTheme();render();}
 applyTheme();
 
