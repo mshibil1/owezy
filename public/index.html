@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#e8ebf2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Owezy">
@@ -9,31 +9,31 @@
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="icon" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
 <title>Owezy — money between friends</title>
 <style>
 :root{
-  --bg:#f4f2fa; --surface:#ffffff; --ink:#111118; --mut:#6f6c80; --line:rgba(60,50,100,.10); --bar:rgba(255,255,255,.9);
-  --brand:#5e45d9; --brand-d:#5e45d9; --pos:#2f9e6c; --neg:#d64545; --neg-bg:#fce3e3; --pos-bg:#e0f4ea;
-  --amber:#f59e0b; --amber-bg:#fff7ed; --amber-line:#fed7aa; --violet:#8f78ea;
-  --shadow:0 1px 2px rgba(20,15,50,.04),0 10px 26px rgba(70,50,160,.10); --shadow-lg:0 12px 32px rgba(40,30,90,.18);
-  --field:#efedf5; --violet-bg:#ece8fb; --brand-bg:#ece8fb; --amber-ink:#b45309;
-  --wash:linear-gradient(180deg,#ebe6fa 0%,#f2f0f9 40%,#f6f5fb 100%);
-  --blobs:radial-gradient(34% 34% at 22% 18%,rgba(150,120,255,.22),transparent 70%),radial-gradient(28% 28% at 82% 26%,rgba(220,200,255,.22),transparent 70%);
+  --bg:#e8ebf2; --surface:rgba(255,255,255,.58); --solid:#f3f5fa; --ink:#131a2b; --mut:#6b7385; --line:rgba(255,255,255,.75); --bar:rgba(255,255,255,.45);
+  --brand:#2f5be0; --brand-d:#2f5be0; --pos:#1f9d6b; --neg:#d9534f; --neg-bg:rgba(217,83,79,.12); --pos-bg:rgba(31,157,107,.12);
+  --amber:#f59e0b; --amber-bg:rgba(245,158,11,.14); --amber-line:rgba(245,158,11,.35); --violet:#8a7be8;
+  --shadow:0 1px 1px rgba(255,255,255,.6) inset,0 10px 30px rgba(70,85,140,.10); --shadow-lg:0 16px 40px rgba(60,75,130,.20);
+  --field:rgba(255,255,255,.62); --violet-bg:rgba(138,123,232,.14); --brand-bg:rgba(47,91,224,.10); --amber-ink:#b45309;
+  --wash:linear-gradient(180deg,#e3e7f0 0%,#eceef5 50%,#e6e9f3 100%);
+  --blobs:radial-gradient(38% 30% at 72% 24%,rgba(255,196,160,.75),transparent 70%),radial-gradient(46% 36% at 40% 40%,rgba(132,160,255,.55),transparent 72%),radial-gradient(40% 30% at 85% 55%,rgba(196,176,255,.45),transparent 70%),radial-gradient(50% 30% at 15% 85%,rgba(150,180,255,.30),transparent 70%);
 }
 html.dark{
-  --bg:#111113; --surface:#1c1c21; --ink:#f6f5fb; --mut:#a6a3b8; --line:#2e2e36; --bar:#161619;
-  --brand:#a58bff; --brand-d:#a58bff; --pos:#5fcf95; --neg:#f07b7b; --pos-bg:#173a2a; --neg-bg:#431b1b;
-  --amber-bg:#3b2f10; --amber-line:#6b4e16; --violet:#c7b5ff;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.4); --shadow-lg:0 12px 34px rgba(0,0,0,.5);
-  --field:#27272e; --violet-bg:#2b2545; --brand-bg:#2b2545; --amber-ink:#f0c34c;
-  --wash:linear-gradient(180deg,#1a1626 0%,#141318 30%,#121212 100%);
-  --blobs:radial-gradient(45% 36% at 20% 10%,rgba(124,77,255,.28),transparent 70%),radial-gradient(40% 34% at 85% 90%,rgba(90,60,200,.22),transparent 70%);
+  --bg:#0c0f17; --surface:rgba(255,255,255,.07); --solid:#171b26; --ink:#eef1f8; --mut:#9aa3b8; --line:rgba(255,255,255,.10); --bar:rgba(16,19,28,.55);
+  --brand:#7d9bff; --brand-d:#9db3ff; --pos:#5fcf95; --neg:#f07b7b; --pos-bg:rgba(95,207,149,.14); --neg-bg:rgba(240,123,123,.14);
+  --amber-bg:rgba(245,158,11,.16); --amber-line:rgba(245,158,11,.35); --violet:#b3a6ff;
+  --shadow:0 1px 1px rgba(255,255,255,.05) inset,0 10px 30px rgba(0,0,0,.35); --shadow-lg:0 16px 40px rgba(0,0,0,.55);
+  --field:rgba(255,255,255,.08); --violet-bg:rgba(179,166,255,.14); --brand-bg:rgba(125,155,255,.16); --amber-ink:#f0c34c;
+  --wash:linear-gradient(180deg,#0e111a 0%,#0c0f17 100%);
+  --blobs:radial-gradient(38% 30% at 72% 20%,rgba(255,150,110,.22),transparent 70%),radial-gradient(46% 36% at 38% 36%,rgba(90,120,255,.30),transparent 72%),radial-gradient(40% 30% at 88% 60%,rgba(150,120,255,.22),transparent 70%);
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{min-height:100%;background:var(--wash) no-repeat;background-size:100% 100%}body{min-height:100vh;position:relative}body::after{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:var(--blobs)}
-body{background:transparent;color:var(--ink);font-family:Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;font-size:15px;line-height:1.4}
+body{background:transparent;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;font-size:15px;line-height:1.4}
 #app{max-width:480px;margin:0 auto;min-height:100%;position:relative;padding-bottom:112px}
 .num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .pos{color:var(--pos)} .neg{color:var(--neg)} .amberc{color:var(--amber)}
@@ -218,6 +218,28 @@ input,select{font-family:inherit;font-size:15px}
   #app{padding-bottom:96px}
   .fab{bottom:calc(22px + env(safe-area-inset-bottom))}
 }
+/* ====== soft glass look ====== */
+body{letter-spacing:-.01em}
+.card,.rowbtn,.kpi,.bal,.analysis-link,.mon,.nav,.tbar{backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%)}
+.card,.rowbtn,.kpi,.bal,.mon{border-radius:28px}
+.rowbtn:hover,.bal:hover{border-color:var(--line)}
+.sheet{background:var(--solid)}
+.scrim{z-index:100;background:rgba(15,20,40,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.field input:focus,.field select:focus,.field textarea:focus{background:var(--field)}
+.top{padding-top:34px}
+.top .hi{font-size:13px;margin:0 0 6px}
+.top .who{font-weight:400;font-size:32px;letter-spacing:-.03em;line-height:1.15}
+.bal .l{font-weight:500;color:var(--mut)}.bal .v{font-weight:500;font-size:26px}
+.sec-title{font-weight:500;font-size:14px;color:var(--mut)}
+.rowbtn .nm{font-weight:500}.kpi .l{font-weight:500;color:var(--mut)}
+.tbar{border-bottom:0}.tbar .brand{font-weight:500}
+.tbar button{background:var(--field);color:var(--ink);border-radius:999px;border:1px solid var(--line);font-weight:500}
+.btn{font-weight:500;box-shadow:0 8px 22px rgba(47,91,224,.28)}
+.btn.ghost{background:var(--field);color:var(--ink);border:1px solid var(--line)}
+.nav{background:var(--field);border:1px solid var(--line)}
+.nav button{font-weight:500}.nav button.on{font-weight:500}
+.avatar{font-weight:500}
+@media(min-width:900px){.card,.rowbtn,.kpi,.bal,.mon{border-radius:24px}.nav{background:var(--field)}body.authed .top .who{font-size:38px}}
 </style></head>
 <body><div id="app"><div class="center-load">Loading Owezy…</div></div>
 
@@ -450,7 +472,7 @@ function topbar(){
 }
 function header(){
   var t=totals(),h=el('div','top'),d=new Date();
-  h.innerHTML='<div class="who">Welcome, '+esc(String(S.user.name||'').split(' ')[0])+'</div><div class="hi">'+d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' \u00b7 '+(status==='busy'?'Syncing\u2026':'Synced')+'</div>'+
+  h.innerHTML='<div class="hi">'+d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' \u00b7 '+(status==='busy'?'Syncing\u2026':'Synced')+'</div><div class="who">Good '+(d.getHours()<12?'morning':d.getHours()<17?'afternoon':'evening')+',<br>'+esc(String(S.user.name||'').split(' ')[0])+'</div>'+
     '<div class="balwrap"><div class="bal"><div class="l">You are owed</div><div class="v num pos">'+money(t.owed)+'</div></div>'+
     '<div class="bal"><div class="l">You owe</div><div class="v num neg">'+money(t.owe)+'</div></div></div>';
   return h;
@@ -548,7 +570,7 @@ function statementCanvas(f){
   var c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;var x=c.getContext('2d');x.scale(sc,sc);
   var F='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
   x.fillStyle='#ffffff';x.fillRect(0,0,W,H);
-  var g=x.createLinearGradient(0,0,W,headH);g.addColorStop(0,'#8f78ea');g.addColorStop(1,'#5e45d9');x.fillStyle=g;x.fillRect(0,0,W,headH);
+  var g=x.createLinearGradient(0,0,W,headH);g.addColorStop(0,'#6f8ff5');g.addColorStop(1,'#2f5be0');x.fillStyle=g;x.fillRect(0,0,W,headH);
   x.fillStyle='#ffffff';x.textBaseline='alphabetic';x.textAlign='left';
   x.font='600 15px '+F;x.fillText('Owezy · Statement',pad,40);
   x.font='800 28px '+F;x.fillText(clipText(x,f.name,W-2*pad),pad,76);
@@ -565,9 +587,9 @@ function statementCanvas(f){
     x.textAlign='right';x.font='700 15px '+F;x.fillStyle=l.amt>0?'#152030':'#12b76a';x.fillText((l.amt>0?'':'− ')+money(Math.abs(l.amt)),xAmt,y+29);x.textAlign='left';
     y+=rowH;
   });
-  x.fillStyle=net>0?'#ece8fb':net<0?'#fff0f4':'#f4f6f9';x.fillRect(0,y,W,totH);
+  x.fillStyle=net>0?'#e8eeff':net<0?'#fff0f4':'#f4f6f9';x.fillRect(0,y,W,totH);
   x.fillStyle='#152030';x.font='700 16px '+F;x.fillText(clipText(x,net>0?'Total — '+f.name+' owes':net<0?'Total — owed to '+f.name:'All settled',W-2*pad-170),pad,y+40);
-  x.textAlign='right';x.font='800 22px '+F;x.fillStyle=net>0?'#5e45d9':net<0?'#f5476b':'#152030';x.fillText(money(Math.abs(net)),xAmt,y+42);x.textAlign='left';
+  x.textAlign='right';x.font='800 22px '+F;x.fillStyle=net>0?'#2f5be0':net<0?'#f5476b':'#152030';x.fillText(money(Math.abs(net)),xAmt,y+42);x.textAlign='left';
   y+=totH;
   if(showUpi&&hasQr){
     var am=Math.round(net*100)/100,qr=null;
@@ -980,7 +1002,7 @@ function sheetGroupExpense(gid){
 
 /* ====== theme ====== */
 function applyTheme(){var d=false;try{d=localStorage.getItem('owezy_theme')==='dark';}catch(e){}document.documentElement.classList.toggle('dark',d);
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#161619':'#ffffff');}
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#0c0f17':'#e8ebf2');}
 function toggleTheme(){var d=!document.documentElement.classList.contains('dark');try{localStorage.setItem('owezy_theme',d?'dark':'light');}catch(e){}applyTheme();render();}
 applyTheme();
 
