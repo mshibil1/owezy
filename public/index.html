@@ -578,6 +578,7 @@ function loadState(){
       S.friends=d.friends||[];S.ledger=d.ledger||[];S.emis=d.emis||[];S.groups=d.groups||[];S.expenses=d.expenses||[];S.settings=d.settings||{};S.fin=d.fin&&d.fin.items?d.fin:{items:[]};}
     else{S.friends=[];S.ledger=[];S.emis=[];S.groups=[];S.expenses=[];S.settings={};S.fin={items:[]};}
     status='ok';render();
+    try{var rf=sessionStorage.getItem('ow_rem'),rff=rf&&friendById(rf);if(rff){detailFriend=rf;render();sheetStatementImage(rff);}}catch(e){}
   }).catch(function(e){status='ok';render();alert('Load error: '+e.message);});
 }
 function save(){
@@ -644,8 +645,7 @@ function helpBody(s,close){{
     '<li>Tap a friend to see the full history. Tap any entry to edit or delete it.</li>'+
     '<li><b>Settle up</b> clears that friend to ₹0.</li></ul>'+
     '<h4>Reminders</h4><ul>'+
-    '<li><b>Quick reminder</b> sends the total owed. The \u{1F4AC} icon on an entry sends a reminder for just that entry.</li>'+
-    '<li><b>Send statement</b> sends the full numbered list with the total at the bottom. <b>Full bill as image</b> makes the same list as a table picture you can share.</li>'+
+    '<li><b>Reminder</b> on a friend\u2019s page shows the full bill as a picture. From there you can share the image and then the payment link. The \u{1F4AC} icon on an entry sends a reminder for just that entry.</li>'+
     '<li>These open WhatsApp with the message ready. You just press send.</li>'+
     '<li>In the <b>Settings</b> tab, add your UPI ID (so reminders carry a pay link) and edit the message wording.</li></ul>'+
     '<h4>EMI</h4><ul>'+
@@ -835,7 +835,8 @@ function statementCanvas(f){
 }
 function dataUrlBlob(u){var b=atob(u.split(',')[1]),n=b.length,a=new Uint8Array(n);for(var i=0;i<n;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:'image/png'});}
 function sheetStatementImage(f){
-  openSheet('Bill for '+f.name,function(s,close){
+  try{sessionStorage.setItem('ow_rem',f.id);}catch(e){}
+  openSheet('Reminder for '+f.name,function(s,close){
     var url=statementCanvas(f).toDataURL('image/png'),name='owezy-'+f.name.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png',file=null;
     try{file=new File([dataUrlBlob(url)],name,{type:'image/png'});}catch(e){}
     var net=friendNet(f.id),cap=net>0?buildQuickMsg(f):'Statement from Owezy';
@@ -870,13 +871,7 @@ function renderFriendDetail(){
 
   var g=el('button','btn','+ Add expense');g.onclick=function(){quickAdd(f,'give');};box.appendChild(g);
 
-  if(f.phone&&net>0){
-    var wr=el('div','btn-row');
-    var q=el('button','btn wa','Quick reminder');q.onclick=function(){wa(f.phone,buildQuickMsg(f));};
-    var st=el('button','btn amberb','Send statement');st.onclick=function(){wa(f.phone,buildStatementMsg(f));};
-    wr.appendChild(q);wr.appendChild(st);box.appendChild(wr);
-  }
-  if(friendTxns(f.id).length){var bi=el('button','btn ghost','\u{1F9FE} Full bill as image');bi.style.marginTop='10px';bi.onclick=function(){sheetStatementImage(f);};box.appendChild(bi);}
+  if(friendTxns(f.id).length){var bi=el('button','btn ghost','Reminder');bi.style.marginTop='10px';bi.onclick=function(){sheetStatementImage(f);};box.appendChild(bi);}
   if(net!==0){var su=el('button','btn ghost','Settle up (clear to \u20B90)');su.style.marginTop='10px';
     su.onclick=function(){if(confirm('Mark '+f.name+' as fully settled?')){S.ledger.push({id:uid4(),friendId:f.id,amt:-net,note:'Settled up',date:Date.now()});save();}};box.appendChild(su);}
 
@@ -1064,9 +1059,10 @@ function renderGroupDetail(){
 /* ====== SHEETS ====== */
 function openSheet(title,bodyBuilder){
   var scrim=el('div','scrim'),sheet=el('div','sheet');sheet.appendChild(el('h3',null,title));
-  bodyBuilder(sheet,function close(){scrim.classList.remove('on');setTimeout(function(){scrim.remove();},200);});
+  var shut=function(){try{sessionStorage.removeItem('ow_rem');}catch(e){}scrim.classList.remove('on');setTimeout(function(){scrim.remove();},200);};
+  bodyBuilder(sheet,shut);
   scrim.appendChild(sheet);
-  scrim.onclick=function(e){if(e.target===scrim){scrim.classList.remove('on');setTimeout(function(){scrim.remove();},200);}};
+  scrim.onclick=function(e){if(e.target===scrim)shut();};
   document.body.appendChild(scrim);requestAnimationFrame(function(){scrim.classList.add('on');});
 }
 function field(label,inputHtml){var f=el('div','field');f.innerHTML='<label>'+label+'</label>'+inputHtml;return f;}
