@@ -403,11 +403,10 @@ body{min-height:0;position:fixed;inset:0;width:100%}
   #app{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
   .fab{bottom:calc(16px + env(safe-area-inset-bottom));right:16px;width:54px;height:54px}
 }
-/* ====== + button at top right ====== */
-.fab,html.dark .fab{position:absolute;top:12px;right:16px;bottom:auto;left:auto;width:38px;height:38px;font-size:24px;line-height:1;box-shadow:none;z-index:5}
-#app:has(.fab) .tbar{padding-right:64px}
-@media(max-width:899px){.fab{top:12px;right:16px;bottom:auto;width:38px;height:38px}}
-@media(min-width:900px){.fab{top:14px;right:24px;bottom:auto;width:38px;height:38px}#app:has(.fab) .tbar{padding-right:74px}}
+/* ====== + button: fixed, just below Log out ====== */
+.fab,html.dark .fab{position:fixed;top:calc(62px + env(safe-area-inset-top));right:16px;bottom:auto;left:auto;width:44px;height:44px;font-size:26px;line-height:1;box-shadow:var(--shadow-lg);z-index:30}
+@media(max-width:899px){.fab{top:calc(62px + env(safe-area-inset-top));right:16px;bottom:auto;width:44px;height:44px}}
+@media(min-width:900px){.fab{top:70px;right:24px;bottom:auto;width:46px;height:46px}}
 </style></head>
 <body><div id="app"><div class="center-load">Loading Owezy…</div></div>
 
