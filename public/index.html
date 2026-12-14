@@ -407,7 +407,8 @@ body{min-height:0;position:fixed;inset:0;width:100%}
 .fab,html.dark .fab{position:fixed;top:calc(62px + env(safe-area-inset-top));right:16px;bottom:auto;left:auto;width:44px;height:44px;font-size:26px;line-height:1;box-shadow:var(--shadow-lg);z-index:30}
 @media(max-width:899px){.fab{top:calc(62px + env(safe-area-inset-top));right:16px;bottom:auto;width:44px;height:44px}}
 @media(min-width:900px){.fab{top:70px;right:24px;bottom:auto;width:46px;height:46px}}
-@media(max-width:899px){.tbar{position:relative;z-index:6}.top{margin-top:-24px}.fab{top:calc(52px + env(safe-area-inset-top));width:38px;height:38px;font-size:24px}}
+@media(max-width:899px){.tbar{display:none}.top{margin-top:0;padding-top:calc(20px + env(safe-area-inset-top))}.fab{top:calc(18px + env(safe-area-inset-top));width:40px;height:40px;font-size:25px}}
+@media(min-width:900px){.fab{top:16px}.tbar{padding-right:84px;min-height:64px}}
 </style></head>
 <body><div id="app"><div class="center-load">Loading Owezy…</div></div>
 
@@ -633,8 +634,7 @@ function render(){
 }
 function topbar(){
   var h=el('div','tbar');
-  h.innerHTML='<span class="uname">'+esc(S.user.name||'')+'</span><button class="lo">Log out</button>';
-  h.querySelector('.lo').onclick=function(){if(confirm('Log out?'))signOutNow();};
+  h.innerHTML='<span class="uname">'+esc(S.user.name||'')+'</span>';
   return h;
 }
 function header(){
@@ -1188,6 +1188,9 @@ function renderMore(w){
       c.appendChild(bd);}
     w.appendChild(c);
   });
+  var lo=el('button','btn ghost lo','Log out');lo.style.cssText='margin-top:8px;color:var(--neg)';
+  lo.onclick=function(){if(confirm('Log out?'))signOutNow();};w.appendChild(lo);
+  if(S.user&&S.user.email)w.appendChild(el('div','hint','Signed in as '+esc(S.user.email)));
 }
 
 /* ====== FINANCE ====== */
