@@ -16,7 +16,8 @@
   --bg:#efe9db; --surface:#f8f4ea; --solid:#f3eee1; --ink:#2b2a26; --mut:#8b8576; --line:rgba(43,42,38,.08); --sep:rgba(43,42,38,.10); --bar:transparent;
   --brand:#2b2a26; --brand-d:#2b2a26; --on-brand:#f8f4ea; --pos:#5c7f5a; --neg:#b5654f; --neg-bg:rgba(181,101,79,.12); --pos-bg:rgba(92,127,90,.13);
   --amber:#b98d3e; --amber-bg:rgba(185,141,62,.15); --amber-line:rgba(185,141,62,.3); --violet:#8d9c83;
-  --shadow:none; --shadow-lg:0 8px 20px rgba(43,42,38,.22);
+  --shadow:0 1px 2px rgba(43,42,38,.04),0 6px 18px rgba(43,42,38,.07); --shadow-lg:0 12px 28px rgba(43,42,38,.28);
+  --hero:linear-gradient(135deg,#4a4840 0%,#2b2a26 100%);
   --field:#e6dfce; --violet-bg:rgba(141,156,131,.2); --brand-bg:rgba(43,42,38,.07); --amber-ink:#85600f;
   --serif:inherit;
   --wash:#efe9db; --blobs:none;
@@ -408,23 +409,11 @@ body{min-height:0;position:fixed;inset:0;width:100%}
 @media(min-width:900px){.fab{top:70px;right:24px;bottom:auto;width:46px;height:46px}}
 @media(max-width:899px){.tbar{display:none}.top{margin-top:0;padding-top:calc(20px + env(safe-area-inset-top))}.fab{top:calc(8px + env(safe-area-inset-top));width:40px;height:40px;font-size:25px}}
 @media(min-width:900px){.fab{top:16px}.tbar{padding-right:84px;min-height:64px}}
-/* ====== calm cream ====== */
-.card,.kpi,.mon,.balwrap,.analysis-link{border:1px solid var(--line);box-shadow:none}
-.rowbtn{box-shadow:none}
-.balwrap{background:var(--surface)}
-.bal .l{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:500}
-.bal .v{font-weight:400;font-size:30px;letter-spacing:-.02em;color:var(--ink)}
-.bal .v.pos{color:var(--ink)}.bal .v.neg{color:var(--neg)}
-.bal+.bal{border-left:1px solid var(--sep)}
-.top .who{font-weight:500;font-size:30px;letter-spacing:-.02em}
-.sec-title{font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);margin:26px 8px 10px}
-.rowbtn .nm{font-weight:500}.rowbtn .amt{font-weight:500}
-.avatar,.avatar.g,.rowbtn:nth-of-type(n) .avatar{background:var(--field)!important;color:var(--ink)!important;font-weight:500}
-.btn{font-weight:500}
-.btn.ghost{background:none;border:1px solid var(--sep)}
-.btn.neg{background:var(--neg)}
-.tbar button{box-shadow:none}
-.sheet h3{font-weight:500}
+/* ====== cream colours ====== */
+.balwrap{background:var(--hero);border:0;box-shadow:0 14px 30px rgba(43,42,38,.25)}
+.bal .l{color:rgba(248,244,234,.75)}
+.bal .v,.bal .v.pos,.bal .v.neg{color:#f8f4ea}
+.bal+.bal{border-left:1px solid rgba(248,244,234,.2)}
 </style></head>
 <body><div id="app"><div class="center-load">Loading Owezy…</div></div>
 
