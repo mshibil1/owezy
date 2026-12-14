@@ -580,7 +580,6 @@ function helpBody(s,close){{
     '<li>Only contacts saved in your Google account appear. On iPhone: Settings → Contacts → Accounts → Gmail → turn Contacts on.</li></ul>'+
     '<h4>Your account</h4><ul>'+
     '<li>Sign in with the same email or Google account on phone and laptop to see the same data. You stay signed in until you log out.</li>'+
-    '<li>Tap the \u{1F319} moon / \u2600\uFE0F sun button at the top to switch between light and dark theme.</li>'+
     '<li>For an app icon: open the browser menu or Share button and choose <b>Add to Home Screen</b>.</li></ul>';
     s.appendChild(d);
     if(close){var b=el('button','btn','Got it');b.style.marginTop='12px';b.onclick=close;s.appendChild(b);}
@@ -620,8 +619,7 @@ function render(){
 }
 function topbar(){
   var h=el('div','tbar');
-  h.innerHTML='<button class="themeb" title="Dark / light theme">'+(document.documentElement.classList.contains('dark')?'\u2600\uFE0F':'\u{1F319}')+'</button><span class="uname">'+esc(S.user.name||'')+'</span><button class="lo">Log out</button>';
-  h.querySelector('.themeb').onclick=toggleTheme;
+  h.innerHTML='<span class="uname">'+esc(S.user.name||'')+'</span><button class="lo">Log out</button>';
   h.querySelector('.lo').onclick=function(){if(confirm('Log out?'))signOutNow();};
   return h;
 }
@@ -1156,7 +1154,7 @@ function sheetGroupExpense(gid){
 }
 
 /* ====== theme ====== */
-function applyTheme(){var d=false;try{d=localStorage.getItem('owezy_theme')==='dark';}catch(e){}document.documentElement.classList.toggle('dark',d);
+function applyTheme(){var d=false;document.documentElement.classList.toggle('dark',d);
   var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#27383a':'#b9c8c4');}
 function toggleTheme(){var d=!document.documentElement.classList.contains('dark');try{localStorage.setItem('owezy_theme',d?'dark':'light');}catch(e){}applyTheme();render();}
 applyTheme();
