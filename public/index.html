@@ -868,9 +868,7 @@ function renderFriendDetail(){
   var sum=el('div','card');sum.style.textAlign='center';
   sum.innerHTML='<div class="tag" style="color:var(--mut);font-size:13px">'+tag+'</div><div class="num '+cls+'" style="font-size:30px;font-weight:800;margin-top:4px">'+money(Math.abs(net))+'</div>';box.appendChild(sum);
 
-  var actions=el('div','btn-row');var g=el('button','btn','+ Gave');var t=el('button','btn neg','\u2212 Took');
-  g.onclick=function(){quickAdd(f,'give');};t.onclick=function(){quickAdd(f,'take');};
-  actions.appendChild(g);actions.appendChild(t);box.appendChild(actions);
+  var g=el('button','btn','+ Add expense');g.onclick=function(){quickAdd(f,'give');};box.appendChild(g);
 
   if(f.phone&&net>0){
     var wr=el('div','btn-row');
@@ -898,9 +896,7 @@ function renderFriendDetail(){
     list.appendChild(row);
   });
   box.appendChild(list);
-  var del=el('button','btn ghost','Remove friend & all transactions');del.style.marginTop='4px';
-  del.onclick=function(){if(confirm('Remove '+f.name+' completely?')){S.ledger=S.ledger.filter(function(l){return l.friendId!==f.id;});S.friends=S.friends.filter(function(x){return x.id!==f.id;});detailFriend=null;save();}};
-  box.appendChild(del);return box;
+  return box;
 }
 
 /* ====== FRIENDS analysis ====== */
@@ -1144,6 +1140,9 @@ function sheetEditFriend(fid){
       f.name=nm;f.phone=ph;save();close();
     };
     s.appendChild(btn);
+    var del=el('button','btn ghost','Remove friend');del.style.marginTop='10px';del.style.color='var(--neg)';
+    del.onclick=function(){if(confirm('Remove '+f.name+' and all their transactions?')){S.ledger=S.ledger.filter(function(l){return l.friendId!==f.id;});S.friends=S.friends.filter(function(x){return x.id!==f.id;});detailFriend=null;close();save();}};
+    s.appendChild(del);
   });
 }
 function sheetEditTxn(fid,tid){
