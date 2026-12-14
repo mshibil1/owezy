@@ -448,6 +448,28 @@ body,button,input,select,textarea{font-family:Poppins,-apple-system,BlinkMacSyst
 .avatar,.avatar.g,.rowbtn:nth-of-type(n) .avatar{background:var(--field)!important;color:#141414!important}
 /* ====== money text ====== */
 .num,.amt,.bal .v,.kpi .v{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Inter,Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0}
+/* ====== quick add screen ====== */
+.qa{position:fixed;inset:0;z-index:120;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.qa-hd{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+.qa-t{font-weight:500;font-size:16px}
+.qa-x,.qa-ok{width:40px;height:40px;border-radius:50%;font-size:17px;display:flex;align-items:center;justify-content:center}
+.qa-x{background:#fff;border:1px solid var(--sep);color:var(--ink)}
+.qa-ok{background:#141414;color:#fff}
+.qa-with{padding:6px 18px 14px;font-size:14px;color:var(--mut);border-bottom:1px solid var(--sep);display:flex;align-items:center;gap:8px}
+.qa-with b{color:var(--ink);font-weight:500}
+.qa-chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--sep);border-radius:999px;padding:3px 12px 3px 3px;color:var(--ink);font-weight:500}
+.qa-chip .avatar{width:24px;height:24px;font-size:11px}
+.qa-body{flex:1;display:flex;flex-direction:column;align-items:center;padding:44px 28px 0;gap:16px}
+.qa-row{display:flex;align-items:flex-end;gap:10px;width:100%;max-width:300px}
+.qa-ic{font-family:-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif;width:44px;height:44px;flex:none;border-radius:10px;background:#fff;border:1px solid var(--sep);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--ink)}
+.qa-row input{flex:1;min-width:0;border:0;border-bottom:1.5px solid var(--sep);border-radius:0;background:none;padding:8px 2px;font-size:18px;color:var(--ink);outline:none;box-shadow:none}
+.qa-row input:focus{border-bottom-color:#141414}
+.qa-row #qamt{font-size:28px;font-weight:600}
+.qa-dir{margin-top:8px;padding:9px 16px;border-radius:10px;background:#fff;border:1px solid var(--sep);font-size:13.5px;font-weight:500;color:var(--ink)}
+.qa-dir.take{color:var(--neg)}
+.qa .err{min-height:18px}
+.qa-ft{padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--sep);font-size:14px}
+.qa-ft input{border:0;background:none;font-size:14px;color:var(--ink);padding:4px;width:auto}
 </style></head>
 <body><div id="app"><div class="center-load">Loading Owezy…</div></div>
 
@@ -847,7 +869,7 @@ function renderFriendDetail(){
   sum.innerHTML='<div class="tag" style="color:var(--mut);font-size:13px">'+tag+'</div><div class="num '+cls+'" style="font-size:30px;font-weight:800;margin-top:4px">'+money(Math.abs(net))+'</div>';box.appendChild(sum);
 
   var actions=el('div','btn-row');var g=el('button','btn','+ Gave');var t=el('button','btn neg','\u2212 Took');
-  g.onclick=function(){sheetAddLedger(f.id,'give');};t.onclick=function(){sheetAddLedger(f.id,'take');};
+  g.onclick=function(){quickAdd(f,'give');};t.onclick=function(){quickAdd(f,'take');};
   actions.appendChild(g);actions.appendChild(t);box.appendChild(actions);
 
   if(f.phone&&net>0){
@@ -1083,6 +1105,30 @@ function sheetAddLedger(preFid,preDir){
       S.ledger.push({id:uid4(),friendId:f.id,amt:dir==='take'?-amt:amt,note:document.getElementById('lnote').value.trim(),date:Date.now()});save();close();};
     s.appendChild(btn);
   });
+}
+function quickAdd(f,preDir){
+  var dir=preDir||'give',o=el('div','qa');
+  function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+  var td=iso(new Date());
+  o.innerHTML='<div class="qa-hd"><button class="qa-x" aria-label="Close">✕</button><div class="qa-t">Add an amount</div><button class="qa-ok" aria-label="Save">✓</button></div>'
+    +'<div class="qa-with">With <b>you</b> and: <span class="qa-chip"><span class="avatar">'+initials(f.name)+'</span>'+esc(f.name)+'</span></div>'
+    +'<div class="qa-body">'
+    +'<div class="qa-row"><span class="qa-ic">≡</span><input id="qnote" placeholder="Enter a description" autocomplete="off"/></div>'
+    +'<div class="qa-row"><span class="qa-ic">₹</span><input id="qamt" class="num" type="number" inputmode="decimal" placeholder="0.00"/></div>'
+    +'<button class="qa-dir"></button><div class="err"></div></div>'
+    +'<div class="qa-ft"><label>\u{1F4C5} <input id="qdate" type="date" value="'+td+'" max="'+td+'"/></label></div>';
+  var db=o.querySelector('.qa-dir'),err=o.querySelector('.err');
+  function paint(){db.textContent=dir==='give'?'You gave '+f.name+' · tap to change':'You took from '+f.name+' · tap to change';db.className='qa-dir '+dir;}
+  db.onclick=function(){dir=dir==='give'?'take':'give';paint();};paint();
+  function close(){o.remove();}
+  o.querySelector('.qa-x').onclick=close;
+  function saveIt(){var amt=Number(o.querySelector('#qamt').value);if(!(amt>0)){err.textContent='Enter an amount.';return;}
+    var dv=o.querySelector('#qdate').value,dt=Date.now();if(dv&&dv!==td){var p=dv.split('-');dt=new Date(+p[0],+p[1]-1,+p[2],12).getTime();}
+    S.ledger.push({id:uid4(),friendId:f.id,amt:dir==='take'?-amt:amt,note:o.querySelector('#qnote').value.trim(),date:dt});close();save();}
+  o.querySelector('.qa-ok').onclick=saveIt;
+  o.querySelector('#qamt').onkeydown=function(e){if(e.key==='Enter')saveIt();};
+  o.querySelector('#qnote').onkeydown=function(e){if(e.key==='Enter')o.querySelector('#qamt').focus();};
+  document.body.appendChild(o);setTimeout(function(){var n=o.querySelector('#qnote');if(n)n.focus();},50);
 }
 function sheetEditFriend(fid){
   var f=friendById(fid);if(!f)return;
