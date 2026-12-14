@@ -394,6 +394,15 @@ body{min-height:0;position:fixed;inset:0;width:100%}
 .tbar{position:static}
 @media(min-width:900px){.nav{position:absolute}}
 #app>.wrap:first-child{padding-top:22px}
+/* ====== phone: Instagram-style bottom tab bar ====== */
+@media(max-width:899px){
+  .nav,html.dark .nav{position:fixed;top:auto;left:0;right:0;bottom:0;margin:0;max-width:none;z-index:40;display:flex;justify-content:space-around;gap:0;background:var(--surface);border:0;border-top:1px solid var(--sep);border-radius:0;padding:8px 0 calc(8px + env(safe-area-inset-bottom));box-shadow:none}
+  .nav button{flex:1;font-size:0;gap:0;padding:8px 0;border-radius:0;opacity:.45;color:var(--ink)}
+  .nav button.on,html.dark .nav button.on{opacity:1;color:var(--ink)}
+  .nav .ic{width:27px;height:27px;-webkit-mask-size:27px;mask-size:27px}
+  #app{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+  .fab{bottom:calc(78px + env(safe-area-inset-bottom))}
+}
 </style></head>
 <body><div id="app"><div class="center-load">Loading Owezy…</div></div>
 
