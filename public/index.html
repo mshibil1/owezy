@@ -14,7 +14,7 @@
 <style>
 :root{
   --bg:#f5f0e6; --surface:#ffffff; --solid:#f5f0e6; --ink:#141414; --mut:#7a7466; --line:rgba(20,20,20,.06); --sep:rgba(20,20,20,.09); --bar:transparent;
-  --brand:#141414; --brand-d:#141414; --on-brand:#f8f2e4; --pos:#141414; --neg:#c4503f; --neg-bg:rgba(196,80,63,.11); --pos-bg:rgba(20,20,20,.06);
+  --brand:#141414; --brand-d:#141414; --on-brand:#f8f2e4; --pos:#2f8a57; --neg:#c4503f; --neg-bg:rgba(196,80,63,.11); --pos-bg:rgba(47,138,87,.12);
   --amber:#c08a2e; --amber-bg:rgba(192,138,46,.14); --amber-line:rgba(192,138,46,.32); --violet:#141414;
   --shadow:none; --shadow-lg:0 6px 16px rgba(20,20,20,.18);
   --field:#ebe5d8; --violet-bg:rgba(20,20,20,.07); --brand-bg:rgba(20,20,20,.07); --amber-ink:#8a5f0e;
@@ -439,7 +439,7 @@ body,button,input,select,textarea{font-family:Poppins,-apple-system,BlinkMacSyst
 /* ====== white, cream, black ====== */
 .balwrap{background:#141414;border:0;box-shadow:none}
 .bal .l{color:rgba(255,255,255,.65)}
-.bal .v,.bal .v.pos,.bal .v.neg{color:#fff}
+.bal .v{color:#fff}.bal .v.pos{color:#8fd9a8}.bal .v.neg{color:#f3a595}
 .bal+.bal{border-left:1px solid rgba(255,255,255,.16)}
 .btn{background:#141414;color:#fff}
 .btn.ghost{background:#fff;color:#141414;border:1px solid var(--sep)}.btn.wa{background:#25d366}.btn.neg{background:#fff;color:var(--neg);border:1px solid var(--sep)}.btn.amberb{background:var(--amber)}
@@ -466,7 +466,7 @@ body,button,input,select,textarea{font-family:Poppins,-apple-system,BlinkMacSyst
 .qa-row input:focus{border-bottom-color:#141414}
 .qa-row #qamt{font-size:28px;font-weight:600}
 .qa-dir{margin-top:8px;padding:9px 16px;border-radius:10px;background:#fff;border:1px solid var(--sep);font-size:13.5px;font-weight:500;color:var(--ink)}
-.qa-dir.take{color:var(--neg)}
+.qa-dir.take{color:var(--neg)}.qa-dir.give{color:var(--pos)}
 .qa .err{min-height:18px}
 .qa-ft{padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--sep);font-size:14px}
 .qa-ft input{border:0;background:none;font-size:14px;color:var(--ink);padding:4px;width:auto}
