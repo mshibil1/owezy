@@ -503,6 +503,7 @@ body::after,body::before{display:none!important;animation:none!important}
 #detail>.wrap{padding-top:22px}
 .rowbtn:active,.rowbtn:hover,.rowbtn:focus{background:var(--surface)!important;border-color:transparent!important;outline:none}
 .rowbtn{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#app,#detail{height:var(--vvh,100%);bottom:auto}
 </style></head>
 <body><div id="app"><div class="center-load">Loading Owezy…</div></div>
 
@@ -1168,7 +1169,10 @@ function sheetAddLedger(preFid,preDir){
   });
 }
 (function(){var vv=window.visualViewport;if(!vv)return;var raf=0,de=document.documentElement;
-  function fit(){raf=0;de.style.setProperty('--vvh',Math.round(vv.height)+'px');if(window.scrollY)window.scrollTo(0,0);}
+  var lastH=0;
+  function show(){var a=document.activeElement;if(!a||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.closest('.qa'))return;try{a.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}}
+  function fit(){raf=0;var h=Math.round(vv.height);de.style.setProperty('--vvh',h+'px');if(window.scrollY)window.scrollTo(0,0);if(h!==lastH){lastH=h;setTimeout(show,60);}}
+  document.addEventListener('focusin',function(){setTimeout(show,320);});
   function q(){if(!raf)raf=requestAnimationFrame(fit);}
   vv.addEventListener('resize',q);vv.addEventListener('scroll',q);fit();})();
 function quickAdd(f,preDir){
