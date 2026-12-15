@@ -498,12 +498,19 @@ body::after,body::before{display:none!important;animation:none!important}
 .fab,.nav{will-change:transform}
 .rowbtn,.card,.btn{transition:none}
 /* ====== detail layer over the list ====== */
-#detail{position:fixed;inset:0;z-index:60;overflow-y:auto;overflow-x:hidden;background:var(--bg);overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-top:env(safe-area-inset-top)}
-#detail::-webkit-scrollbar{display:none}
-#detail>.wrap{padding-top:22px}
+.dlayer{position:fixed;inset:0;z-index:60;overflow-y:auto;overflow-x:hidden;background:var(--bg);overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-top:env(safe-area-inset-top)}
+.dlayer::-webkit-scrollbar{display:none}
+.dlayer>.wrap{padding-top:22px}
 .rowbtn:active,.rowbtn:hover,.rowbtn:focus{background:var(--surface)!important;border-color:transparent!important;outline:none}
 .rowbtn{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-#app,#detail{height:var(--vvh,100%);bottom:auto}
+#app,.dlayer{height:var(--vvh,100%);bottom:auto}
+/* ====== sliding pages ====== */
+.dlayer{box-shadow:-10px 0 30px rgba(0,0,0,.10);will-change:transform}
+.dlayer.in{animation:dIn .28s cubic-bezier(.2,.8,.2,1)}
+.dlayer.out{animation:dOut .22s ease-in forwards;pointer-events:none}
+@keyframes dIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes dOut{from{transform:translateX(0)}to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.dlayer.in,.dlayer.out{animation:none}}
 </style></head>
 <body><div id="app"><div class="center-load">Loading Owezy…</div></div>
 
@@ -722,10 +729,19 @@ window.addEventListener('popstate',function(){
   if(navD()<1&&navDeep()){detailFriend=null;detailGroup=null;friendsView='list';emiView='list';}
   if(S.user)render();
 });
-(function(){var sx=null,sy=0;
-  document.addEventListener('touchstart',function(e){var t=e.touches[0];sx=(e.touches.length===1&&t.clientX<=20)?t.clientX:null;sy=t.clientY;if(sx!==null&&e.cancelable)e.preventDefault();},{passive:false});
-  document.addEventListener('touchend',function(e){if(sx===null)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);sx=null;
-    if(dx>70&&dy<60&&!document.querySelector('.scrim'))goBack();},{passive:true});})();
+(function(){var sx=null,sy=0,dv=null,drag=false,t0=0;
+  document.addEventListener('touchstart',function(e){var t=e.touches[0];sx=(e.touches.length===1&&t.clientX<=20)?t.clientX:null;sy=t.clientY;t0=Date.now();dv=null;drag=false;
+    if(sx!==null){if(e.cancelable)e.preventDefault();if(!document.querySelector('.qa,.scrim'))dv=document.getElementById('detail');}},{passive:false});
+  document.addEventListener('touchmove',function(e){if(sx===null||!dv)return;var dx=Math.max(0,e.touches[0].clientX-sx);
+    if(dx>8||drag){drag=true;dv.style.animation='none';dv.style.transition='none';dv.style.transform='translateX('+dx+'px)';}},{passive:true});
+  function end(e){if(sx===null)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy),x=dv;sx=null;
+    if(x&&drag){var go=e.type==='touchend'&&(dx>110||(dx>40&&Date.now()-t0<250));
+      x.style.transition='transform .2s ease-out';x.style.transform=go?'translateX(100%)':'translateX(0)';
+      if(go){x.dataset.gone='1';setTimeout(function(){popAt=0;backAt=0;goBack();setTimeout(function(){if(x.parentNode&&x.id==='detail'){delete x.dataset.gone;x.style.transition='';x.style.transform='';}},400);},200);}
+      else setTimeout(function(){x.style.transition='';x.style.transform='';},210);
+      return;}
+    if(e.type==='touchend'&&dx>70&&dy<60&&!document.querySelector('.scrim'))goBack();}
+  document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});})();
 try{history.scrollRestoration='manual';}catch(e){}
 var wasDeep=false,lastTab='',listOk=false;
 function viewSave(){try{if(!uid||status!=='ok')return;var a=document.getElementById('app'),d=document.getElementById('detail');
@@ -742,18 +758,18 @@ function render(){render0();viewSave();}
 function render0(){
   var app=document.getElementById('app'),dv=document.getElementById('detail');
   document.body.classList.toggle('authed',!!S.user);
-  if(!booted||!S.user){if(dv)dv.remove();app.innerHTML='';wasDeep=false;
+  if(!booted||!S.user){if(dv)dv.remove();listOk=false;app.innerHTML='';wasDeep=false;
     app.appendChild(!booted?el('div','center-load','Loading Owezy…'):renderLogin());return;}
   navSync();
   var deep=navDeep();
   if(deep){
-    if(!dv){dv=el('div');dv.id='detail';document.body.appendChild(dv);}
+    if(!dv){dv=el('div','dlayer'+(listOk?' in':''));dv.id='detail';document.body.appendChild(dv);}
     var st=dv.scrollTop,c;
     if(detailFriend)c=renderFriendDetail();else if(detailGroup)c=renderGroupDetail();
     else{c=el('div','wrap');if(tab==='friends')renderFriendsAnalysis(c);else renderEmiAnalysis(c);}
     dv.innerHTML='';dv.appendChild(c);dv.scrollTop=wasDeep?st:0;
     if(listOk&&app.querySelector('.nav')&&tab===lastTab){wasDeep=true;return;}
-  }else if(dv)dv.remove();
+  }else if(dv){dv.id='';if(dv.dataset.gone)dv.remove();else{dv.className='dlayer out';(function(x){setTimeout(function(){x.remove();},240);})(dv);}}
   var cur=app.scrollTop,t=document.createElement('div');
   t.appendChild(topbar());
   t.appendChild(header());
