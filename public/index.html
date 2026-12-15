@@ -611,7 +611,8 @@ function loadState(){
     if(doc.exists){var d=doc.data();
       S.friends=d.friends||[];S.ledger=d.ledger||[];S.emis=d.emis||[];S.groups=d.groups||[];S.expenses=d.expenses||[];S.settings=d.settings||{};S.fin=d.fin&&d.fin.items?d.fin:{items:[]};}
     else{S.friends=[];S.ledger=[];S.emis=[];S.groups=[];S.expenses=[];S.settings={};S.fin={items:[]};}
-    status='ok';render();
+    status='ok';var vr=viewRestore();render();
+    if(vr){try{document.getElementById('app').scrollTop=vr.sc||0;var dd=document.getElementById('detail');if(dd)dd.scrollTop=vr.ds||0;}catch(e){}}
     try{var rf=sessionStorage.getItem('ow_rem'),rff=rf&&friendById(rf);if(rff){detailFriend=rf;render();sheetStatementImage(rff);}}catch(e){}
   }).catch(function(e){status='ok';render();alert('Load error: '+e.message);});
 }
@@ -697,7 +698,7 @@ function helpBody(s,close){{
     if(close){var b=el('button','btn','Got it');b.style.marginTop='12px';b.onclick=close;s.appendChild(b);}
 }}
 function sheetHelp(){openSheet('How to use Owezy',helpBody);}
-function signOutNow(){try{localStorage.removeItem(gcKey());}catch(e){}gContacts=null;auth.signOut();}
+function signOutNow(){try{localStorage.removeItem(gcKey());localStorage.removeItem('ow_view');}catch(e){}gContacts=null;auth.signOut();}
 
 /* ====== derived ====== */
 function friendNet(fid){return S.ledger.filter(function(l){return l.friendId===fid;}).reduce(function(a,l){return a+l.amt;},0);}
@@ -726,8 +727,19 @@ window.addEventListener('popstate',function(){
   document.addEventListener('touchend',function(e){if(sx===null)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);sx=null;
     if(dx>70&&dy<60&&!document.querySelector('.scrim'))goBack();},{passive:true});})();
 try{history.scrollRestoration='manual';}catch(e){}
-var wasDeep=false,lastTab='';
-function render(){
+var wasDeep=false,lastTab='',listOk=false;
+function viewSave(){try{if(!uid||status!=='ok')return;var a=document.getElementById('app'),d=document.getElementById('detail');
+  localStorage.setItem('ow_view',JSON.stringify({t:Date.now(),u:uid,tab:tab,df:detailFriend,dg:detailGroup,fv:friendsView,ev:emiView,mo:moreOpen,sc:a?a.scrollTop:0,ds:d?d.scrollTop:0}));}catch(e){}}
+function viewRestore(){try{var v=JSON.parse(localStorage.getItem('ow_view')||'null');if(!v||v.u!==uid||Date.now()-v.t>1800000)return null;
+  if(['friends','emi','more'].indexOf(v.tab)>=0)tab=v.tab;
+  if(v.df&&friendById(v.df))detailFriend=v.df;
+  else if(v.dg&&S.groups.some(function(g){return g.id===v.dg;}))detailGroup=v.dg;
+  if(v.fv==='analysis'&&tab==='friends')friendsView=v.fv;if(v.ev==='analysis'&&tab==='emi')emiView=v.ev;
+  if(tab==='more'&&typeof v.mo==='string')moreOpen=v.mo;return v;}catch(e){return null;}}
+document.addEventListener('visibilitychange',function(){if(document.hidden)viewSave();});
+window.addEventListener('pagehide',viewSave);
+function render(){render0();viewSave();}
+function render0(){
   var app=document.getElementById('app'),dv=document.getElementById('detail');
   document.body.classList.toggle('authed',!!S.user);
   if(!booted||!S.user){if(dv)dv.remove();app.innerHTML='';wasDeep=false;
@@ -740,7 +752,7 @@ function render(){
     if(detailFriend)c=renderFriendDetail();else if(detailGroup)c=renderGroupDetail();
     else{c=el('div','wrap');if(tab==='friends')renderFriendsAnalysis(c);else renderEmiAnalysis(c);}
     dv.innerHTML='';dv.appendChild(c);dv.scrollTop=wasDeep?st:0;
-    if(app.querySelector('.nav')&&tab===lastTab){wasDeep=true;return;}
+    if(listOk&&app.querySelector('.nav')&&tab===lastTab){wasDeep=true;return;}
   }else if(dv)dv.remove();
   var cur=app.scrollTop,t=document.createElement('div');
   t.appendChild(topbar());
@@ -756,7 +768,7 @@ function render(){
   var keep=Array.prototype.slice.call(t.childNodes),old=Array.prototype.slice.call(app.childNodes);
   keep.forEach(function(n){app.appendChild(n);});old.forEach(function(n){n.remove();});
   app.scrollTop=tab!==lastTab?0:cur;
-  wasDeep=deep;lastTab=tab;
+  wasDeep=deep;lastTab=tab;listOk=status==='ok';
 }
 function topbar(){
   var h=el('div','tbar');
