@@ -604,7 +604,9 @@ function contactBtn(nameId,phoneId){if(!(navigator.contacts&&navigator.contacts.
   b.onclick=function(){navigator.contacts.select(['name','tel'],{multiple:false}).then(function(r){if(!r||!r.length)return;var c=r[0];if(c.name&&c.name[0])document.getElementById(nameId).value=c.name[0];if(c.tel&&c.tel[0])document.getElementById(phoneId).value=c.tel[0];}).catch(function(){});};return b;}
 function initials(n){return (n||'?').trim().slice(0,1).toUpperCase();}
 function uid4(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
-function wa(phone,text){window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(text),'_blank');}
+function wa(phone,text){var q=encodeURIComponent(text||'');
+  if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){viewSave();window.location.href='whatsapp://send?phone='+phone+(q?'&text='+q:'');return;}
+  window.open('https://wa.me/'+phone+'?text='+q,'_blank');}
 
 /* ====== firebase auth + data ====== */
 auth.onAuthStateChanged(function(user){
