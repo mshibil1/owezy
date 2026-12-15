@@ -487,6 +487,8 @@ input,select,textarea,.field input,.field select,.field textarea,.qa-ft input{fo
 .cmini .btn{width:auto;margin:0!important;padding:6px 12px;font-size:12.5px;font-weight:500;background:#fff;color:var(--ink);border:1px solid var(--sep);border-radius:999px}
 .cmini .err{flex-basis:100%;font-size:12.5px}.cmini .err:empty{display:none}
 .cmini>div>div{flex-basis:100%}
+.minirow{display:flex;gap:8px;margin:10px 0 14px}
+.minirow .btn{width:auto;flex:none;padding:7px 16px;font-size:13px;margin:0}
 </style></head>
 <body><div id="app"><div class="center-load">Loading Owezy…</div></div>
 
@@ -896,11 +898,12 @@ function renderFriendDetail(){
 
   var g=el('button','btn','+ Add expense');g.onclick=function(){quickAdd(f,'give');};box.appendChild(g);
 
-  if(friendTxns(f.id).length){var bi=el('button','btn ghost','Reminder');bi.style.marginTop='10px';bi.onclick=function(){sheetStatementImage(f);};box.appendChild(bi);}
-  if(net!==0){var su=el('button','btn ghost','Settle up (clear to \u20B90)');su.style.marginTop='10px';
-    su.onclick=function(){if(confirm('Mark '+f.name+' as fully settled?')){S.ledger.push({id:uid4(),friendId:f.id,amt:-net,note:'Settled up',date:Date.now()});save();}};box.appendChild(su);}
+  var sm=el('div','minirow');
+  if(friendTxns(f.id).length){var bi=el('button','btn ghost','Reminder');bi.onclick=function(){sheetStatementImage(f);};sm.appendChild(bi);}
+  if(net!==0){var su=el('button','btn ghost','Settle up');
+    su.onclick=function(){if(confirm('Mark '+f.name+' as fully settled?')){S.ledger.push({id:uid4(),friendId:f.id,amt:-net,note:'Settled up',date:Date.now()});save();}};sm.appendChild(su);}
+  if(sm.children.length)box.appendChild(sm);
 
-  box.appendChild(el('div','sec-title','Transactions \u00b7 tap to edit'));
   var list=el('div','card');
   var txns=friendTxns(f.id);
   if(!txns.length)list.innerHTML='<div class="empty" style="padding:20px">No transactions yet.</div>';
