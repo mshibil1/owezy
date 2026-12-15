@@ -709,7 +709,16 @@ window.addEventListener('popstate',function(){
   document.addEventListener('touchstart',function(e){var t=e.touches[0];sx=(e.touches.length===1&&t.clientX<=28)?t.clientX:null;sy=t.clientY;},{passive:true});
   document.addEventListener('touchend',function(e){if(sx===null)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);sx=null;
     if(dx>70&&dy<60&&!document.querySelector('.scrim'))goBack();},{passive:true});})();
+try{history.scrollRestoration='manual';}catch(e){}
+var wasDeep=false,listScroll=0,lastTab='';
 function render(){
+  var app=document.getElementById('app'),deep=navDeep(),cur=app.scrollTop;
+  if(deep&&!wasDeep)listScroll=cur;
+  renderInner();
+  app.scrollTop=tab!==lastTab?0:deep?(wasDeep?cur:0):(wasDeep?listScroll:cur);
+  wasDeep=deep;lastTab=tab;
+}
+function renderInner(){
   var app=document.getElementById('app');app.innerHTML='';
   document.body.classList.toggle('authed',!!S.user);
   if(!booted){app.appendChild(el('div','center-load','Loading Owezy…'));return;}
