@@ -497,6 +497,12 @@ body::after,body::before{display:none!important;animation:none!important}
 @media(max-width:899px){.nav,html.dark .nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#fff!important}}
 .fab,.nav{will-change:transform}
 .rowbtn,.card,.btn{transition:none}
+/* ====== detail layer over the list ====== */
+#detail{position:fixed;inset:0;z-index:60;overflow-y:auto;overflow-x:hidden;background:var(--bg);overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-top:env(safe-area-inset-top)}
+#detail::-webkit-scrollbar{display:none}
+#detail>.wrap{padding-top:22px}
+.rowbtn:active,.rowbtn:hover,.rowbtn:focus{background:var(--surface)!important;border-color:transparent!important;outline:none}
+.rowbtn{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 </style></head>
 <body><div id="app"><div class="center-load">Loading Owezy…</div></div>
 
@@ -717,34 +723,37 @@ window.addEventListener('popstate',function(){
   document.addEventListener('touchend',function(e){if(sx===null)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);sx=null;
     if(dx>70&&dy<60&&!document.querySelector('.scrim'))goBack();},{passive:true});})();
 try{history.scrollRestoration='manual';}catch(e){}
-var wasDeep=false,listScroll=0,lastTab='';
+var wasDeep=false,lastTab='';
 function render(){
-  var app=document.getElementById('app'),deep=navDeep(),cur=app.scrollTop;
-  if(deep&&!wasDeep)listScroll=cur;
-  renderInner();
-  app.scrollTop=tab!==lastTab?0:deep?(wasDeep?cur:0):(wasDeep?listScroll:cur);
-  wasDeep=deep;lastTab=tab;
-}
-function renderInner(){
-  var app=document.getElementById('app');app.innerHTML='';
+  var app=document.getElementById('app'),dv=document.getElementById('detail');
   document.body.classList.toggle('authed',!!S.user);
-  if(!booted){app.appendChild(el('div','center-load','Loading Owezy…'));return;}
-  if(!S.user){app.appendChild(renderLogin());return;}
+  if(!booted||!S.user){if(dv)dv.remove();app.innerHTML='';wasDeep=false;
+    app.appendChild(!booted?el('div','center-load','Loading Owezy…'):renderLogin());return;}
   navSync();
-  if(detailFriend){app.appendChild(renderFriendDetail());return;}
-  if(detailGroup){app.appendChild(renderGroupDetail());return;}
-  if((tab==='friends'&&friendsView==='analysis')||(tab==='emi'&&emiView==='analysis')){var aw=el('div','wrap');if(tab==='friends')renderFriendsAnalysis(aw);else renderEmiAnalysis(aw);app.appendChild(aw);return;}
-  app.appendChild(topbar());
-  app.appendChild(header());
-  var wrap=el('div','wrap');
-  var inAnalysis=false;
-  if(tab==='friends'){ if(friendsView==='analysis'){renderFriendsAnalysis(wrap);inAnalysis=true;} else renderFriends(wrap); }
-  else if(tab==='emi'){ if(emiView==='analysis'){renderEmiAnalysis(wrap);inAnalysis=true;} else renderEmi(wrap); }
+  var deep=navDeep();
+  if(deep){
+    if(!dv){dv=el('div');dv.id='detail';document.body.appendChild(dv);}
+    var st=dv.scrollTop,c;
+    if(detailFriend)c=renderFriendDetail();else if(detailGroup)c=renderGroupDetail();
+    else{c=el('div','wrap');if(tab==='friends')renderFriendsAnalysis(c);else renderEmiAnalysis(c);}
+    dv.innerHTML='';dv.appendChild(c);dv.scrollTop=wasDeep?st:0;
+    if(app.querySelector('.nav')&&tab===lastTab){wasDeep=true;return;}
+  }else if(dv)dv.remove();
+  var cur=app.scrollTop,t=document.createElement('div');
+  t.appendChild(topbar());
+  t.appendChild(header());
+  var wrap=el('div','wrap'),noFab=false;
+  if(tab==='friends')renderFriends(wrap);
+  else if(tab==='emi')renderEmi(wrap);
   else if(tab==='finance')renderFinance(wrap);
-  else{renderMore(wrap);inAnalysis=true;}
-  app.appendChild(wrap);
-  if(!inAnalysis)app.appendChild(fab());
-  app.insertBefore(nav(),app.children[1]||null);
+  else{renderMore(wrap);noFab=true;}
+  t.appendChild(wrap);
+  if(!noFab)t.appendChild(fab());
+  t.insertBefore(nav(),t.children[1]||null);
+  var keep=Array.prototype.slice.call(t.childNodes),old=Array.prototype.slice.call(app.childNodes);
+  keep.forEach(function(n){app.appendChild(n);});old.forEach(function(n){n.remove();});
+  app.scrollTop=tab!==lastTab?0:cur;
+  wasDeep=deep;lastTab=tab;
 }
 function topbar(){
   var h=el('div','tbar');
