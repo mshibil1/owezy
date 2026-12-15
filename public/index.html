@@ -627,8 +627,10 @@ function settingsBody(s,close){{
     var q=function(id){return s.querySelector('#'+id);};
     q('supi').value=st.upi||'';q('supn').value=st.upiName||(S.user&&S.user.name)||'';
     q('stf').value=tp.friend||DEF_TPL.friend;q('stt').value=tp.txn||DEF_TPL.txn;q('ste').value=tp.emi||DEF_TPL.emi;q('sts').value=tp.split||DEF_TPL.split;
-    var rs=el('div',null,'<a href="#" style="font-size:13px;color:var(--mut)">Reset messages to default</a>');rs.style.margin='10px 0 4px';
-    rs.querySelector('a').onclick=function(ev){ev.preventDefault();q('stf').value=DEF_TPL.friend;q('stt').value=DEF_TPL.txn;q('ste').value=DEF_TPL.emi;q('sts').value=DEF_TPL.split;};
+    var rs=el('div',null,'<a href="#" class="tml" style="font-size:13px;color:var(--ink);font-weight:500">Use Malayalam messages</a> &nbsp;\u00b7&nbsp; <a href="#" class="ten" style="font-size:13px;color:var(--mut)">Reset to English</a>');rs.style.margin='10px 0 4px';
+    var fillT=function(T){q('stf').value=T.friend;q('stt').value=T.txn;q('ste').value=T.emi;q('sts').value=T.split;};
+    rs.querySelector('.tml').onclick=function(ev){ev.preventDefault();fillT(ML_TPL);};
+    rs.querySelector('.ten').onclick=function(ev){ev.preventDefault();fillT(DEF_TPL);};
     s.appendChild(rs);
     var err=el('div','err');s.appendChild(err);
     var b=el('button','btn','Save');
@@ -760,6 +762,12 @@ var DEF_TPL={
   txn:'Hi {name}, regarding "{note}" on {date} \u2014 you owe me {amount}. \u2013 via Owezy\nPay here: {link}',
   emi:'Hi {name}, reminder: your EMI "{emi}" of {amount} is due on {due}. Please pay on time. – via Owezy\nPay here: {link}',
   split:'Hi {name}, your share for "{group}" is {amount}. Thanks! – via Owezy\nPay here: {link}'
+};
+var ML_TPL={
+  friend:'ഹായ് {name} \u{1F44B}, ഒരു ചെറിയ ഓർമ്മപ്പെടുത്തൽ: എനിക്ക് {amount} തരാനുണ്ട്. സൗകര്യം പോലെ അയച്ചാൽ മതി. നന്ദി! \u{1F642}\nഇവിടെ പേ ചെയ്യാം: {link}',
+  txn:'ഹായ് {name}, {date}-ലെ "{note}" സംബന്ധിച്ച് — എനിക്ക് {amount} തരാനുണ്ട്. – Owezy വഴി\nഇവിടെ പേ ചെയ്യാം: {link}',
+  emi:'ഹായ് {name}, ഓർമ്മപ്പെടുത്തൽ: നിങ്ങളുടെ "{emi}" EMI തുക {amount} {due}-ന് അടയ്ക്കണം. ദയവായി കൃത്യസമയത്ത് അടയ്ക്കുക. – Owezy വഴി\nഇവിടെ പേ ചെയ്യാം: {link}',
+  split:'ഹായ് {name}, "{group}"-ലെ നിങ്ങളുടെ വിഹിതം {amount} ആണ്. നന്ദി! – Owezy വഴി\nഇവിടെ പേ ചെയ്യാം: {link}'
 };
 function tpl(k){var t=S.settings&&S.settings.tpl&&S.settings.tpl[k];return t&&t.trim()?t:DEF_TPL[k];}
 function fillTpl(t,v){
