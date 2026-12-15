@@ -646,8 +646,8 @@ function helpBody(s,close){{
     var d=el('div','help');
     d.innerHTML=
     '<h4>Friends</h4><ul>'+
-    '<li>Tap <b>+</b> to log money. Choose <b>+ I gave</b> when you paid or lent, <b>− I took</b> when you received or borrowed.</li>'+
-    '<li>New friend: pick <b>+ Add new friend</b>, then type the name and WhatsApp number, or tap <b>Choose from Google contacts</b>.</li>'+
+    '<li>Tap <b>+</b> to add a friend: type the name and WhatsApp number, or tap <b>Choose from Google contacts</b>.</li>'+
+    '<li>To add money, open the friend and tap <b>+ Add expense</b>. Enter a description and amount, and tap the button under the amount to switch between <b>You gave</b> and <b>You took</b>.</li>'+
     '<li>Tap a friend to see the full history. Tap any entry to edit or delete it.</li>'+
     '<li><b>Settle up</b> clears that friend to ₹0.</li></ul>'+
     '<h4>Reminders</h4><ul>'+
@@ -722,7 +722,7 @@ function nav(){
   });
   return n;
 }
-function fab(){var f=el('button','fab','+');f.onclick=function(){if(tab==='friends')sheetAddLedger();else if(tab==='emi')sheetAddEmi();else sheetFin(null);};return f;}
+function fab(){var f=el('button','fab','+');f.onclick=function(){if(tab==='friends')sheetAddFriend();else if(tab==='emi')sheetAddEmi();else sheetFin(null);};return f;}
 function analysisLink(label,go){var b=el('button','analysis-link','\u{1F4CA} '+label);b.onclick=go;return b;}
 
 /* ====== monthly chart helper ====== */
@@ -741,7 +741,7 @@ function monthlyCard(filterFid){
 /* ====== FRIENDS list ====== */
 function renderFriends(w){
   w.appendChild(el('div','sec-title','Your people'));
-  if(!S.friends.length){w.appendChild(el('div','empty','<div class="big">\u{1F465}</div>No friends yet.<br>Tap + to add a friend and log money.'));}
+  if(!S.friends.length){w.appendChild(el('div','empty','<div class="big">\u{1F465}</div>No friends yet.<br>Tap + to add a friend.'));}
   else{
     var sorted=S.friends.slice().sort(function(a,b){return Math.abs(friendNet(b.id))-Math.abs(friendNet(a.id));});
     sorted.forEach(function(f){
@@ -1144,6 +1144,21 @@ function quickAdd(f,preDir){
   o.querySelector('#qamt').onkeydown=function(e){if(e.key==='Enter')saveIt();};
   o.querySelector('#qnote').onkeydown=function(e){if(e.key==='Enter')o.querySelector('#qamt').focus();};
   document.body.appendChild(o);setTimeout(function(){var n=o.querySelector('#qnote');if(n)n.focus();},50);
+}
+function sheetAddFriend(){
+  openSheet('Add friend',function(s,close){
+    var cb=contactBtn('afn','afp');if(cb)s.appendChild(cb);
+    s.appendChild(gcPicker('afn','afp'));
+    s.appendChild(field('Name','<input id="afn" name="name" autocomplete="name" placeholder="e.g. Rahul"/>'));
+    s.appendChild(field('Phone (WhatsApp, optional)','<input id="afp" name="tel" autocomplete="tel" type="tel" placeholder="10-digit or 91..."/>'));
+    var err=el('div','err');s.appendChild(err);var btn=el('button','btn','Add friend');
+    btn.onclick=function(){var nm=document.getElementById('afn').value.trim(),ph=normPhone(document.getElementById('afp').value);
+      if(!nm){err.textContent='Enter a name.';return;}
+      var dup=S.friends.find(function(x){return ph?x.phone===ph:x.name.toLowerCase()===nm.toLowerCase();});
+      if(dup){err.textContent=dup.name+' is already in your friends.';return;}
+      S.friends.push({id:uid4(),name:nm,phone:ph});close();save();};
+    s.appendChild(btn);
+  });
 }
 function sheetEditFriend(fid){
   var f=friendById(fid);if(!f)return;
