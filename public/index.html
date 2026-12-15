@@ -710,17 +710,19 @@ function el(t,cls,html){var e=document.createElement(t);if(cls)e.className=cls;i
 
 /* ====== render root ====== */
 function navDeep(){return !!(detailFriend||detailGroup||(tab==='friends'&&friendsView==='analysis')||(tab==='emi'&&emiView==='analysis'));}
-try{if(history.state&&history.state.d)history.replaceState(null,'');}catch(e){}
+try{if(history.state)history.replaceState(null,'');history.pushState({d:0,b:1},'');}catch(e){}
+var popAt=0,backAt=0;
 function navD(){try{return (history.state&&history.state.d)||0;}catch(e){return 0;}}
 function navSync(){try{var d=navD();if(navDeep()){if(d<1)history.pushState({d:1},'');}else if(d>=1&&!document.querySelector('.qa'))history.go(-d);}catch(e){}}
-function goBack(){if(navD()>=1){history.back();return;}if(navDeep()){detailFriend=null;detailGroup=null;friendsView='list';emiView='list';render();}}
+function goBack(){var n=Date.now();if(n-popAt<700||n-backAt<700)return;backAt=n;if(navD()>=1){history.back();return;}if(navDeep()){detailFriend=null;detailGroup=null;friendsView='list';emiView='list';render();}}
 window.addEventListener('popstate',function(){
+  popAt=Date.now();try{if(!history.state)history.pushState({d:0,b:1},'');}catch(e){}
   var q=document.querySelector('.qa');if(q)q.remove();
   if(navD()<1&&navDeep()){detailFriend=null;detailGroup=null;friendsView='list';emiView='list';}
   if(S.user)render();
 });
 (function(){var sx=null,sy=0;
-  document.addEventListener('touchstart',function(e){var t=e.touches[0];sx=(e.touches.length===1&&t.clientX<=28)?t.clientX:null;sy=t.clientY;},{passive:true});
+  document.addEventListener('touchstart',function(e){var t=e.touches[0];sx=(e.touches.length===1&&t.clientX<=20)?t.clientX:null;sy=t.clientY;if(sx!==null&&e.cancelable)e.preventDefault();},{passive:false});
   document.addEventListener('touchend',function(e){if(sx===null)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);sx=null;
     if(dx>70&&dy<60&&!document.querySelector('.scrim'))goBack();},{passive:true});})();
 try{history.scrollRestoration='manual';}catch(e){}
