@@ -480,6 +480,13 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 input,select,textarea,.field input,.field select,.field textarea,.qa-ft input{font-size:16px}
 .qa-row input{font-size:18px}.qa-row #qamt{font-size:28px}
 .scrim,.sheet,.qa{-webkit-overflow-scrolling:touch}
+/* ====== small contact shortcuts ====== */
+.cmini{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-2px 0 10px}
+.cmini .cl{font-size:12.5px;color:var(--mut)}
+.cmini>div{margin:0!important;display:contents}
+.cmini .btn{width:auto;margin:0!important;padding:6px 12px;font-size:12.5px;font-weight:500;background:#fff;color:var(--ink);border:1px solid var(--sep);border-radius:999px}
+.cmini .err{flex-basis:100%;font-size:12.5px}.cmini .err:empty{display:none}
+.cmini>div>div{flex-basis:100%}
 </style></head>
 <body><div id="app"><div class="center-load">Loading Owezy…</div></div>
 
@@ -1155,10 +1162,11 @@ function quickAdd(f,preDir){
 }
 function sheetAddFriend(){
   openSheet('Add friend',function(s,close){
-    var cb=contactBtn('afn','afp');if(cb)s.appendChild(cb);
-    s.appendChild(gcPicker('afn','afp'));
     s.appendChild(field('Name','<input id="afn" name="name" autocomplete="name" placeholder="e.g. Rahul"/>'));
     s.appendChild(field('Phone (WhatsApp, optional)','<input id="afp" name="tel" autocomplete="tel" type="tel" placeholder="10-digit or 91..."/>'));
+    var cm=el('div','cmini');cm.appendChild(el('span','cl','Or pick from'));
+    var cb=contactBtn('afn','afp');if(cb){cb.textContent='Phone contacts';cm.appendChild(cb);}
+    var gp=gcPicker('afn','afp'),gb=gp.querySelector('.btn');if(gb)gb.lastChild.nodeValue='Google contacts';cm.appendChild(gp);s.appendChild(cm);
     var err=el('div','err');s.appendChild(err);var btn=el('button','btn','Add friend');
     btn.onclick=function(){var nm=document.getElementById('afn').value.trim(),ph=normPhone(document.getElementById('afp').value);
       if(!nm){err.textContent='Enter a name.';return;}
