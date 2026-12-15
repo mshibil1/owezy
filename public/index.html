@@ -470,6 +470,10 @@ body,button,input,select,textarea{font-family:Poppins,-apple-system,BlinkMacSyst
 .qa .err{min-height:18px}
 .qa-ft{flex:none;background:var(--bg);padding:10px 18px;border-top:1px solid var(--sep);font-size:14px}
 .qa-ft input{border:0;background:none;font-size:14px;color:var(--ink);padding:4px;width:auto}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.qa{overflow:hidden;overscroll-behavior:none;touch-action:none}
+.qa-body{overflow:hidden}
 </style></head>
 <body><div id="app"><div class="center-load">Loading Owezy…</div></div>
 
@@ -1119,6 +1123,9 @@ function quickAdd(f,preDir){
   o.addEventListener('mousedown',function(e){if(e.target.tagName!=='INPUT')e.preventDefault();});
   o.addEventListener('focusin',function(e){if(e.target.id==='qnote'||e.target.id==='qamt')last=e.target;});
   o.addEventListener('focusout',function(){setTimeout(function(){if(!o.parentNode)return;var a=document.activeElement;if(a&&o.contains(a)&&a.tagName==='INPUT')return;(last||o.querySelector('#qnote')).focus();},0);});
+  o.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
+  o.addEventListener('wheel',function(e){e.preventDefault();},{passive:false});
+  o.querySelector('#qamt').addEventListener('keydown',function(e){if(e.key==='ArrowUp'||e.key==='ArrowDown')e.preventDefault();});
   o.querySelector('.qa-x').onclick=close;
   function saveIt(){var nt=o.querySelector('#qnote').value.trim();if(!nt){err.textContent='Enter a description.';o.querySelector('#qnote').focus();return;}
     var amt=Number(o.querySelector('#qamt').value);if(!(amt>0)){err.textContent='Enter an amount.';o.querySelector('#qamt').focus();return;}
